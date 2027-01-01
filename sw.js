@@ -1,6 +1,6 @@
 /* Guarda la app para que abra al instante y también sin internet. Primero la red, si no responde, la copia. */
 'use strict';
-var CAJA = 'ruleta-41664e17', COSAS = ['./', 'index.html', 'sonidos.js', 'manifest.webmanifest', 'icono-192.png', 'icono-180.png', 'icono-512.png'];
+var CAJA = 'ruleta-a9d6a493', COSAS = ['./', 'index.html', 'sonidos.js', 'manifest.webmanifest', 'icono-192.png', 'icono-180.png', 'icono-512.png'];
 self.addEventListener('install', function (ev) {
   ev.waitUntil(caches.open(CAJA).then(function (c) { return c.addAll(COSAS); }).then(function () { return self.skipWaiting(); }));
 });

@@ -246,6 +246,9 @@ svg { display: block; }
 .m-abc { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: repeat(7, 1fr); grid-template-rows: repeat(4, 1fr); grid-gap: .6rem; margin-bottom: .9rem; }
 .m-abc button { position: relative; min-height: 0; border-radius: 1.1rem; font-size: 2.7rem; line-height: 1; font-weight: 800; color: var(--tinta); background: linear-gradient(to bottom, #fff, #dfe8fc); box-shadow: inset 0 -.35rem 0 rgba(60, 95, 190, .25); }
 .m-abc .vocal { background: linear-gradient(to bottom, #ffe98a, #ffc928); box-shadow: inset 0 -.35rem 0 rgba(150, 90, 0, .28); }
+/* Sin dinero para comprarla, o sin haber tirado antes: se pueden tocar, pero solo avisan */
+.m-abc .cara { background: rgba(255, 201, 40, .24); color: #ffdf85; box-shadow: none; }
+.m-abc .antes { background: rgba(190, 210, 255, .26); color: #e6eeff; box-shadow: none; }
 .m-abc .hay { background: #129a58; color: #fff; box-shadow: none; }
 .m-abc .hay i { position: absolute; right: .3rem; top: .3rem; min-width: 1.7rem; font-style: normal; font-size: 1.25rem; line-height: 1.7rem; border-radius: 1rem; background: #fff; color: #06603a; }
 .m-abc .nohay { background: rgba(255, 255, 255, .07); color: rgba(255, 255, 255, .33); box-shadow: none; }
@@ -266,6 +269,12 @@ svg { display: block; }
 .m-pie { flex: none; display: grid; grid-template-columns: 1fr 1fr 1fr; grid-gap: .7rem; }
 .m-pie .bot { min-height: 5.2rem; padding: .5rem; font-size: 1.55rem; }
 
+/* En el turno de otra persona, el móvil de cada cual solo mira */
+.m-mira .m-cant button, .m-mira .m-abc button { opacity: .38; }
+.m-banca .m-abc .desh { opacity: 1; }
+.m-turno { flex: none; margin: 0; padding: 0 1rem; line-height: 5.2rem; text-align: center; font-size: 1.8rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--oro); border-radius: 1.3rem; background: rgba(3, 10, 60, .6); }
+.m-nota { margin-top: 0; text-align: center; color: #b9d0ff; font-size: 1.4rem; line-height: 1.35; }
+
 /* Cuando no se están diciendo letras: resolver, panel acabado o sin panel */
 .m-modo { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; justify-content: center; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 .m-modo > * { flex: none; margin-bottom: 1.1rem; }
@@ -279,7 +288,7 @@ svg { display: block; }
 
 .m-prieto .m-cima { height: 4.8rem; } .m-prieto .m-tablero, .m-prieto .m-jug, .m-prieto .m-res, .m-prieto .m-cant { margin-bottom: .6rem; }
 .m-prieto .m-res { min-height: 6.4rem; padding-top: .3rem; padding-bottom: .3rem; } .m-prieto .m-res.oro b { font-size: 2.1rem; }
-.m-prieto .m-cant button { height: 3.9rem; } .m-prieto .m-cant small { font-size: 1.05rem; } .m-prieto .m-pie .bot { min-height: 4.4rem; }
+.m-prieto .m-cant button { height: 3.9rem; } .m-prieto .m-cant small { font-size: 1.05rem; } .m-prieto .m-pie .bot { min-height: 4.4rem; } .m-prieto .m-turno { line-height: 4.4rem; }
 
 /* Tablet o móvil tumbado: dos columnas */
 .m-ancho .m-cuerpo { flex-direction: row; padding: 0 1.4rem 1.4rem; }
@@ -318,6 +327,7 @@ svg { display: block; }
 .vol { width: 100%; height: 3.4rem; margin: 0 0 .6rem; accent-color: #2458e8; }
 .trio { display: grid; grid-template-columns: repeat(3, 1fr); grid-gap: .7rem; }
 .trio.dos { grid-template-columns: 1fr 1fr; }
+.trio.uno { grid-template-columns: 1fr; }
 .trio button { min-height: 4.6rem; padding: .6rem; border-radius: 1.1rem; font-size: 1.45rem; line-height: 1.2; font-weight: 600; background: #dfe7fb; color: #1b2f86; font-family: var(--letra); }
 .trio .on { background: #2458e8; color: #fff; }
 
@@ -691,6 +701,8 @@ window.onerror = function (m, f, l) {
   var ES_VOCAL = { A: 1, E: 1, I: 1, O: 1, U: 1 };
   var REGLAS = { vocal: 50, paraVocal: 100, minimoRonda: 100, rondas: 4, billete: 50 };
   var CANTIDADES = [50, 100, 150, 200];
+  /* Músicas de fondo. La primera va con los demás sonidos; las otras, cada una en su archivo. */
+  var SINTONIAS = ['plato', 'rumba', 'swing', 'bossa', 'ochenta', 'misterio'];
   var COLORES = ['rojo', 'amarillo', 'azul', 'verde', 'naranja', 'morado'];
 
   function copia(x) { return JSON.parse(JSON.stringify(x)); }
@@ -824,7 +836,7 @@ window.onerror = function (m, f, l) {
   function ajustesBase() {
     return {
       pista: 1, letras: 1, cuenta: 1, numero: 1, ventanas: 0, marcador: 1, dinero: 1, luces: 1,
-      efectos: 1, musica: 1, volEfectos: 80, volMusica: 35, suena: 'tele'
+      efectos: 1, musica: 1, volEfectos: 80, volMusica: 35, suena: 'tele', sintonia: 'plato'
     };
   }
   function estadoNuevo() {
@@ -847,7 +859,7 @@ window.onerror = function (m, f, l) {
 
   /* Lo que llega de fuera se repasa antes de usarlo: un dato estropeado no puede dejar la pantalla colgada.
      Devuelve null si no hay por dónde cogerlo. */
-  var JUGADAS = { tirada: 1, letra: 1, repetida: 1, usa: 1, resolver: 1, fallo: 1, turno: 1, dinero: 1, fin: 1 };
+  var JUGADAS = { tirada: 1, letra: 1, repetida: 1, usa: 1, resolver: 1, fallo: 1, turno: 1, dinero: 1, fin: 1, entra: 1 };
   var CASILLAS = { quiebra: 1, pierde: 1, x2: 1, medio: 1, comodin: 1 };
   function num(x) { x = Number(x); return isFinite(x) ? x : 0; }
   function texto(x, tope) { return x === undefined || x === null ? '' : String(x).slice(0, tope); }
@@ -859,13 +871,23 @@ window.onerror = function (m, f, l) {
     if (j.k === 'turno' || j.k === 'dinero') return num(j.j) === j.j && j.j >= 0 && j.j < nJ && (j.k === 'turno' || j.d === num(j.d));
     return true;
   }
+  /* Cada jugador lleva un identificador que sale de su nombre y ya no cambia aunque se lo corrijan: así su móvil sigue siendo suyo */
+  function ponId(n, usados) {
+    var base = limpia(n).replace(/ /g, '').toLowerCase().slice(0, 12) || 'j', id = base, k = 2;
+    while (usados[id]) id = base + k++;
+    usados[id] = 1;
+    return id;
+  }
   function valida(e0) {
     if (!e0 || typeof e0 !== 'object') return null;
     try {
-      var e = completa(copia(e0)), P = e.partida, p = e.panel, a = e.aviso || {}, k;
+      var e = completa(copia(e0)), P = e.partida, p = e.panel, a = e.aviso || {}, ids = {}, k;
       e.rev = num(e.rev); e.hora = num(e.hora); e.linea = texto(e.linea, 40); e.por = texto(e.por, 40);
       P.jugadores = P.jugadores.slice(0, COLORES.length).map(function (j, i) {
-        return { n: texto(j.n, 40), c: COLORES.indexOf(j.c) < 0 ? COLORES[i] : j.c };
+        var id = texto(j.id, 16).replace(/[^a-zñ0-9]/g, '');
+        if (!id || ids[id]) id = ponId(texto(j.n, 40), ids);
+        ids[id] = 1;
+        return { n: texto(j.n, 40), c: COLORES.indexOf(j.c) < 0 ? COLORES[i] : j.c, id: id };
       });
       P.ronda = num(P.ronda) || 1;
       P.empieza = P.jugadores.length ? Math.abs(Math.floor(num(P.empieza))) % P.jugadores.length : 0;
@@ -877,7 +899,8 @@ window.onerror = function (m, f, l) {
         e.panel = { o: extra ? 'extra' : 'caja', n: Math.max(1, Math.min(extra ? D.nExtra : D.nCaja, Math.floor(num(p.n)))), p: texto(p.p, 200) };
       }
       e.jugadas = p ? e.jugadas.filter(function (j) { return jugadaBuena(j, P.jugadores.length); }) : [];
-      for (k in e.ajustes) if (k !== 'suena') e.ajustes[k] = num(e.ajustes[k]);
+      for (k in e.ajustes) if (k !== 'suena' && k !== 'sintonia') e.ajustes[k] = num(e.ajustes[k]);
+      if (e.ajustes.sintonia !== 'varia' && SINTONIAS.indexOf(e.ajustes.sintonia) < 0) e.ajustes.sintonia = 'plato';
       a.id = texto(a.id, 40); a.t = texto(a.t, 20);
       if (a.t === 'giro') { a.i = Math.abs(Math.floor(num(a.i))) % 24; a.vueltas = Math.max(1, Math.min(9, num(a.vueltas))); a.desvio = Math.max(-7, Math.min(7, num(a.desvio))); }
       e.aviso = a;
@@ -895,22 +918,24 @@ window.onerror = function (m, f, l) {
     var r = {
       panel: m, letras: {}, tirada: 0, ultimo: null, fin: '', resolviendo: false,
       turno: nJ ? P.empieza % nJ : -1, dinero: [], saltan: [], fuera: [],
-      comodines: [], puedeUsar: -1, ganador: -1, premio: 0, quedan: { consonantes: 0, vocales: 0 }
+      comodines: [], puedeUsar: -1, saltados: [], ganador: -1, girada: false, premio: 0, quedan: { consonantes: 0, vocales: 0 }
     };
     for (i = 0; i < nJ; i++) {
       r.dinero.push(0); r.saltan.push(0); r.fuera.push(false); r.comodines.push(P.comodines[i] || 0);
     }
     if (!m) return r;
-    var salvavidas = null;
+    /* Quien se apunta a mitad de panel va al final de la lista y no cuenta en los turnos hasta que entra */
+    var salvavidas = null, dentro = nJ - e.jugadas.filter(function (j) { return j.k === 'entra'; }).length;
+    if (nJ) r.turno = P.empieza % Math.max(1, dentro);
 
     function pasa() {
       if (!nJ) return;
-      if (r.fuera.every(function (x) { return x; })) { r.turno = -1; return; }
+      if (r.fuera.every(function (x, i) { return x || i >= dentro; })) { r.turno = -1; return; }
       var t = r.turno;
       for (var v = 0; v < nJ * 4; v++) {
         t = (t + 1) % nJ;
-        if (r.fuera[t]) continue;
-        if (r.saltan[t] > 0) { r.saltan[t]--; continue; }
+        if (r.fuera[t] || t >= dentro) continue;
+        if (r.saltan[t] > 0) { r.saltan[t]--; if (r.saltados.indexOf(t) < 0) r.saltados.push(t); continue; }
         break;
       }
       r.turno = t;
@@ -927,8 +952,9 @@ window.onerror = function (m, f, l) {
     e.jugadas.forEach(function (j) {
       var t = r.turno, d = t >= 0 ? r.dinero[t] : 0, u = { t: j.k, j: t };
       if (j.k !== 'usa') r.puedeUsar = -1;
+      r.saltados = [];
       if (j.k === 'tirada' && j.v) {
-        r.tirada = j.v;
+        r.tirada = j.v; r.girada = !!j.g;
         u.t = 'cantidad'; u.v = j.v;
       } else if (j.k === 'tirada') {
         r.tirada = 0;
@@ -961,6 +987,7 @@ window.onerror = function (m, f, l) {
       } else if (j.k === 'letra') {
         var n = m.cuenta[j.l] || 0;
         r.letras[j.l] = n + 1; /* 1 = preguntada y no está; n+1 = está n veces */
+        if (j.x) return; /* de antes de cambiar de jugadores: queda tachada y nada más */
         u.l = j.l; u.n = n; u.vocal = !!ES_VOCAL[j.l];
         if (u.vocal) {
           if (nJ) r.dinero[t] -= REGLAS.vocal;
@@ -989,6 +1016,9 @@ window.onerror = function (m, f, l) {
         r.resolviendo = false;
         r.tirada = 0;
         if (nJ) { r.fuera[t] = true; pasa(); }
+      } else if (j.k === 'entra') {
+        u.j = dentro++;
+        if (r.turno < 0) r.turno = u.j;
       } else if (j.k === 'turno') {
         if (nJ) { r.turno = j.j % nJ; r.fuera[r.turno] = false; }
         u.j = r.turno;
@@ -1025,6 +1055,29 @@ window.onerror = function (m, f, l) {
     });
   }
 
+  /* Con el marcador puesto la app lleva las cuentas: antes de una consonante hay que tirar, y para comprar vocal
+     hacen falta 100 € ganados en este panel. Devuelve por qué no se puede decir esa letra, o '' si se puede. */
+  function porQueNo(e, r, l) {
+    var j = e.partida.jugadores[r.turno];
+    if (!j) return '';
+    if (!ES_VOCAL[l]) return r.tirada ? '' : 'Antes de una consonante hay que girar la ruleta';
+    return r.dinero[r.turno] >= REGLAS.paraVocal ? '' : j.n + ' lleva ' + euros(r.dinero[r.turno]) + ' en este panel: hacen falta ' + euros(REGLAS.paraVocal) + ' para comprar vocal';
+  }
+
+  /* Con un móvil por persona, ¿qué deja hacer cada aparato? `mio` es de quién es este ('' si es de todos) y `otros`,
+     de quién son los demás mandos encendidos. En el turno de cada cual solo funciona el suyo; por quien no tiene
+     juegan los que son de todos y, si no hay ninguno, cualquiera: la partida nunca se queda parada. */
+  function puede(e, r, que, mio, otros) {
+    var j = e.partida.jugadores[que === 'usa' ? r.puedeUsar : r.turno], u = e.jugadas[e.jugadas.length - 1], deTodos = otros.indexOf('') >= 0;
+    if (!j || !e.panel || r.fin) return true;
+    /* Quien resuelve no ve la solución ni se da la razón si hay alguien más para mirarla */
+    if (que === 'juzga') return mio !== j.id || otros.every(function (x) { return x === j.id; });
+    /* Desde un móvil propio no se repite lo que sale en la ruleta de la app, ni se toca el dinero si hay quien haga de banca */
+    if (mio && (que === 'deshace' ? u && u.k === 'tirada' && u.g : que === 'dinero' && deTodos)) return false;
+    if (!mio && (que === 'deshace' || que === 'dinero' || que === 'arregla')) return true;
+    return mio === j.id || (otros.indexOf(j.id) < 0 && (!mio || !deTodos));
+  }
+
   /* ---------- Acciones ----------
      Devuelve un estado nuevo, o null si la acción no procede. */
   function aplica(e0, tipo, d, quien) {
@@ -1042,6 +1095,8 @@ window.onerror = function (m, f, l) {
       e.jugadas = [];
     } else if (tipo === 'tirada') {
       if (!jugando || r.resolviendo) return null;
+      /* Con el marcador puesto no se gira otra vez teniendo ya una cantidad, ni se cambia la que ha dado la ruleta de la app */
+      if (e.partida.jugadores.length && r.tirada && (d.giro || r.girada)) return null;
       var tirada = { k: 'tirada' };
       if (d.v) tirada.v = d.v; else tirada.e = d.e;
       if (d.giro) {
@@ -1053,6 +1108,7 @@ window.onerror = function (m, f, l) {
       apunta(tirada);
     } else if (tipo === 'letra') {
       if (!jugando || r.resolviendo || r.letras[d.l] || ABC.indexOf(d.l) < 0) return null;
+      if (porQueNo(e0, r, d.l)) return null;
       apunta({ k: 'letra', l: d.l });
       aviso = { t: 'letra', l: d.l, n: r.panel.cuenta[d.l] || 0 };
     } else if (tipo === 'repetida') {
@@ -1063,7 +1119,7 @@ window.onerror = function (m, f, l) {
       apunta({ k: 'resolver' });
     } else if (tipo === 'sigue') {
       if (!r.resolviendo) return null;
-      e.jugadas.pop();
+      for (var q = e.jugadas.length - 1; q >= 0; q--) if (e.jugadas[q].k === 'resolver') { e.jugadas.splice(q, 1); break; }
     } else if (tipo === 'fallo') {
       if (!r.resolviendo) return null;
       apunta({ k: 'fallo' });
@@ -1082,22 +1138,32 @@ window.onerror = function (m, f, l) {
       else e.partida.total[d.j] = (e.partida.total[d.j] || 0) + d.d;
     } else if (tipo === 'deshacer') {
       if (e.jugadas.length) {
-        e.jugadas.pop();
+        if (e.jugadas.pop().k === 'entra') { e.partida.jugadores.pop(); e.partida.total.pop(); e.partida.comodines.pop(); }
       } else if (e.previa) {
         e.panel = e.previa.panel; e.jugadas = e.previa.jugadas; e.partida = e.previa.partida;
         e.previa = null;
       } else return null;
     } else if (tipo === 'jugadores') {
-      var antes = e.partida;
+      var antes = e.partida, de = quienEra(antes.jugadores, d.nombres);
+      var nuevos = d.nombres.length - antes.jugadores.length;
+      /* Los de antes siguen en su sitio y, como mucho, entra alguien al final: no se toca nada de lo jugado */
+      var igual = nuevos >= 0 && (antes.jugadores.length > 0 || !e.jugadas.length) && antes.jugadores.every(function (_, i) { return de[i] === i; });
+      /* Con otra lista, los turnos ya jugados dejarían de cuadrar: se conservan solo las letras tachadas
+         y, si el panel ya estaba resuelto, el premio se queda con quien lo ganó */
+      var total = igual ? antes.total : totales(e0, r), fichas = igual || !r.fin ? antes.comodines : r.comodines, ids = {};
+      de.forEach(function (k) { if (k >= 0) ids[antes.jugadores[k].id] = 1; });
       e.partida = {
-        ronda: antes.ronda, empieza: 0,
-        jugadores: d.nombres.map(function (n, i) { return { n: n, c: COLORES[i % COLORES.length] }; }),
-        total: d.nombres.map(function (n, i) { return antes.total[i] || 0; }),
-        comodines: d.nombres.map(function (n, i) { return antes.comodines[i] || 0; })
+        ronda: antes.ronda, empieza: igual ? antes.empieza : 0,
+        jugadores: d.nombres.map(function (n, i) { return { n: n, c: COLORES[i % COLORES.length], id: de[i] < 0 ? ponId(n, ids) : antes.jugadores[de[i]].id }; }),
+        total: de.map(function (k) { return total[k] || 0; }),
+        comodines: de.map(function (k) { return fichas[k] || 0; })
       };
-      /* Con otra lista de jugadores, los turnos ya jugados dejarían de cuadrar: se conservan solo las letras */
-      if (d.nombres.length !== antes.jugadores.length) {
-        e.jugadas = e.jugadas.filter(function (j) { return j.k === 'letra' || j.k === 'fin'; });
+      if (igual) {
+        if (e.jugadas.length) while (nuevos-- > 0) e.jugadas.push({ k: 'entra' });
+      } else {
+        e.jugadas = e.jugadas.filter(function (j) { return j.k === 'letra' || j.k === 'fin'; }).map(function (j) {
+          return j.k === 'letra' ? { k: 'letra', l: j.l, x: 1 } : { k: 'fin', como: 'destapado' };
+        });
       }
     } else if (tipo === 'partida') {
       e.previa = null; e.panel = null; e.jugadas = [];
@@ -1118,6 +1184,16 @@ window.onerror = function (m, f, l) {
     e.hora = Math.max(Date.now(), (e0.hora || 0) + 1);
     if (aviso) { aviso.id = uid(); aviso.por = e.por; e.aviso = aviso; }
     return e;
+  }
+
+  /* Al cambiar la lista de jugadores, qué puesto tenía antes cada nombre (-1 si es nuevo). Si solo se ha
+     corregido un nombre, sigue siendo la misma persona. */
+  function quienEra(antes, nombres) {
+    var usado = {}, de = nombres.map(function (n) {
+      for (var k = 0; k < antes.length; k++) if (!usado[k] && antes[k].n === n) { usado[k] = 1; return k; }
+      return -1;
+    });
+    return de.map(function (k, i) { return k < 0 && i < antes.length && nombres.length >= antes.length && !usado[i] ? i : k; });
   }
 
   function cierraRonda(e, r) {
@@ -1189,7 +1265,7 @@ window.onerror = function (m, f, l) {
         break;
       case 'pierde':
         f.clase = 'mal'; f.titulo = '¡Pierde turno!';
-        f.detalle = 'Pasa ahora y también la próxima vez';
+        f.detalle = (quien ? quien + ' pasa' : 'Pasa') + ' ahora y se salta su próximo turno';
         break;
       case 'x2':
         f.clase = 'bien'; f.titulo = '¡Por dos!';
@@ -1215,6 +1291,10 @@ window.onerror = function (m, f, l) {
         f.clase = 'mal'; f.titulo = '¡No es correcto!';
         f.detalle = J.length && r.turno < 0 ? 'No queda nadie: podéis destapar el panel' : quien ? quien + ' queda fuera de esta ronda' : 'Queda fuera de esta ronda';
         break;
+      case 'entra':
+        f.clase = 'bien'; f.titulo = '¡Entra ' + quien + '!';
+        f.detalle = r.turno >= 0 && !r.fin ? 'Ahora le toca a ' + J[r.turno].n : '';
+        break;
       case 'turno':
         f.titulo = 'Turno de ' + quien;
         break;
@@ -1231,6 +1311,11 @@ window.onerror = function (m, f, l) {
         f.titulo = 'Panel destapado';
         break;
     }
+    /* Que se sepa por qué no le toca a quien iba después */
+    if (r.saltados.length && !r.fin) {
+      f.detalle += (f.detalle ? '. ' : '') + r.saltados.map(function (i) { return J[i].n; }).join(' y ') +
+        (r.saltados.length > 1 ? ' pierden' : ' pierde') + ' este turno';
+    }
     return f;
   }
 
@@ -1245,10 +1330,10 @@ window.onerror = function (m, f, l) {
   }
 
   R.nucleo = {
-    ABC: ABC, ES_VOCAL: ES_VOCAL, REGLAS: REGLAS, CANTIDADES: CANTIDADES, COLORES: COLORES,
+    ABC: ABC, ES_VOCAL: ES_VOCAL, REGLAS: REGLAS, CANTIDADES: CANTIDADES, COLORES: COLORES, SINTONIAS: SINTONIAS,
     copia: copia, uid: uid, limpia: limpia, coloca: coloca, clave: clave, monta: monta,
     solucion: solucion, titulo: titulo, estadoNuevo: estadoNuevo, ajustesBase: ajustesBase,
-    completa: completa, valida: valida, reciente: reciente, resumen: resumen, totales: totales, aplica: aplica, masNuevo: masNuevo,
+    completa: completa, valida: valida, reciente: reciente, resumen: resumen, totales: totales, porQueNo: porQueNo, puede: puede, aplica: aplica, masNuevo: masNuevo,
     euros: euros, frase: frase, quedan: quedan
   };
 })(typeof window !== 'undefined' ? (window.R = window.R || {}) : (globalThis.R = globalThis.R || {}));
@@ -1636,7 +1721,16 @@ window.onerror = function (m, f, l) {
     resolver: [0.15, 2.2], panel: [0.3, 2], victoria: [0.05, 6], fallo: [0.4, 0.8], cantidad: [0.5, 1]
   };
 
+  /* Las músicas para elegir van cada una en su archivo (musica-rumba.js…) y solo se piden al usarlas */
+  var aparte = {}, rota = {}, ultima = '';
+  R.llegaMusica = function (n, ficha, mp3) { aparte[n] = { ficha: ficha, mp3: mp3 }; };
+
   function datos() { return window.RULETA_SONIDOS || null; }
+  function saca(n) {
+    var d = datos();
+    return aparte[n] || (d && d.mp3[n] ? { ficha: d.ficha[n], mp3: d.mp3[n] } : null);
+  }
+  function esSintonia(n) { return R.nucleo.SINTONIAS.indexOf(n) >= 0; }
   function listo() { return !!ctx && ctx.state === 'running'; }
   function avisa() { if (alCambiar) alCambiar(listo()); }
 
@@ -1698,20 +1792,38 @@ window.onerror = function (m, f, l) {
 
   function trae(nombre) {
     if (pide[nombre]) return pide[nombre];
-    if (!ctx || !datos() || !datos().mp3[nombre]) return Promise.resolve(null);
-    pide[nombre] = new Promise(function (bien) {
+    if (!ctx) return Promise.resolve(null);
+    var d = saca(nombre);
+    if (d) return (pide[nombre] = abre(nombre, d));
+    if (nombre === 'plato' || !esSintonia(nombre)) return Promise.resolve(null);
+    pide[nombre] = baja(nombre).then(function (x) {
+      if (x) return abre(nombre, x);
+      delete pide[nombre];
+      rota[nombre] = Date.now();
+      return null;
+    });
+    return pide[nombre];
+  }
+  function abre(nombre, d) {
+    return new Promise(function (bien) {
       function ya(b) {
-        var f = datos().ficha[nombre];
-        if (b && f.bucle) cose(b, f.dur);
+        if (b && d.ficha.bucle) cose(b, d.ficha.dur);
         cinta[nombre] = b || null;
         bien(b || null);
       }
       try {
-        var p = ctx.decodeAudioData(bytes(datos().mp3[nombre]), ya, function () { ya(null); });
+        var p = ctx.decodeAudioData(bytes(d.mp3), ya, function () { ya(null); });
         if (p && p.catch) p.catch(function () {});
       } catch (err) { ya(null); }
     });
-    return pide[nombre];
+  }
+  function baja(nombre) {
+    return new Promise(function (bien) {
+      var s = document.createElement('script');
+      s.src = 'musica-' + nombre + '.js';
+      s.onload = s.onerror = function () { document.head.removeChild(s); bien(saca(nombre)); };
+      document.head.appendChild(s);
+    });
   }
 
   function curva(v) { return Math.pow(Math.max(0, Math.min(100, v)) / 100, 1.7); }
@@ -1776,13 +1888,22 @@ window.onerror = function (m, f, l) {
 
   /* ---------- Música ---------- */
   function musica(nombre) {
-    quiere = nombre || '';
+    /* Si hace nada que no se ha podido bajar (sin internet, por ejemplo), suena la de siempre */
+    quiere = nombre && rota[nombre] && Date.now() - rota[nombre] < 60000 ? 'plato' : nombre || '';
     arranca();
   }
   function arranca() {
     if (!ctx) return;
     var toca_ = conf.activo && conf.musica && listo() ? quiere : '';
     if (suena && suena.n === toca_) return;
+    /* La que suena no se quita hasta tener lista la siguiente: no hay silencios mientras se baja */
+    if (suena && suena.s && toca_ && !cinta[toca_]) {
+      trae(toca_).then(function (b) {
+        if (!b && datos() && toca_ !== 'plato') rota[toca_] = Date.now();
+        if (quiere === toca_ && (b || rota[toca_])) musica(toca_);
+      });
+      return;
+    }
     if (suena) {
       var v = suena, t = ctx.currentTime;
       v.g.gain.cancelScheduledValues(t);
@@ -1793,15 +1914,23 @@ window.onerror = function (m, f, l) {
       suena = null;
     }
     if (!toca_) return;
+    /* Una canción abierta ocupa 20 MB: al cambiar de sintonía se suelta la anterior */
+    if (esSintonia(toca_)) {
+      if (ultima && ultima !== toca_) { delete pide[ultima]; delete cinta[ultima]; }
+      ultima = toca_;
+    }
     var nueva = { n: toca_, g: ctx.createGain(), s: null, fuera: false };
     suena = nueva;
     trae(toca_).then(function (b) {
-      if (!b || nueva.fuera) { if (suena === nueva && !b) suena = null; return; }
+      if (!b || nueva.fuera) {
+        if (suena === nueva && !b) { suena = null; if (rota[toca_] && quiere === toca_) musica(toca_); }
+        return;
+      }
       var s = ctx.createBufferSource();
       s.buffer = b; s.loop = true;
       /* Justo en las mismas muestras que ha cosido `cose`, para que no haya ni un chasquido */
       var sr = b.sampleRate, ini = Math.round(ANTES * sr);
-      s.loopStart = ini / sr; s.loopEnd = (ini + Math.round(datos().ficha[toca_].dur * sr)) / sr;
+      s.loopStart = ini / sr; s.loopEnd = (ini + Math.round(saca(toca_).ficha.dur * sr)) / sr;
       var t1 = ctx.currentTime;
       nueva.g.gain.setValueAtTime(0, t1);
       nueva.g.gain.linearRampToValueAtTime(1, t1 + 0.5);
@@ -1853,15 +1982,16 @@ window.onerror = function (m, f, l) {
   }
 
   /* Coloca una columna de letras desde el borde hacia el centro. Devuelve [{c, x, y, t}] con y = altura de la
-     línea base, medida desde el centro. `parte` es la fracción del ancho del quesito que le toca a la columna. */
-  function columna(ctx, letras, parte) {
+     línea base, medida desde el centro. `parte` es la fracción del ancho del quesito que le toca a la columna.
+     Con `cifras` se cuenta el ancho de la más ancha para todas: si no, el 1 saldría enorme al lado de los ceros. */
+  function columna(ctx, letras, parte, cifras) {
     var MAY = 0.70; /* alto de una mayúscula de Poppins respecto a su cuerpo */
-    var k = 2 * Math.tan(MEDIO) * ANCHO * parte;
+    var k = 2 * Math.tan(MEDIO) * ANCHO * parte, ancha = cifras ? Math.max.apply(null, letras.split('').map(function (c) { return mide(ctx, c); })) : 0;
     function prueba(tope) {
       var r = TECHO, sal = [];
       letras.split('').forEach(function (c) {
         /* la letra tiene que caber en su lado estrecho, el que mira al centro */
-        var t = Math.min(tope * r, k * r / (mide(ctx, c) + k * MAY));
+        var t = Math.min(tope * r, k * r / ((ancha || mide(ctx, c)) + k * MAY));
         sal.push({ c: c, t: t, y: r - MAY * t });
         r -= MAY * t * 1.13 + 0.006;
       });
@@ -1877,7 +2007,7 @@ window.onerror = function (m, f, l) {
     return prueba(a).sal;
   }
 
-  function textoDe(s) { return s.v ? [String(s.v) + '€'] : TEXTO[s.e]; }
+  function textoDe(s) { return s.v ? [String(s.v)] : TEXTO[s.e]; }
 
   /* Escribe el texto de una casilla. El lápiz está en el centro y la casilla mira hacia arriba. */
   function escribe(ctx, rad, s) {
@@ -1898,7 +2028,7 @@ window.onerror = function (m, f, l) {
     }
     lineas.forEach(function (l, i) {
       var varias = lineas.length > 1, lado = varias ? (i ? 1 : -1) : 0;
-      columna(ctx, l, varias ? 0.5 : 1).forEach(function (q) {
+      columna(ctx, l, varias ? 0.5 : 1, !!s.v).forEach(function (q) {
         var esc = q.t * rad / 100, x = lado * Math.tan(MEDIO) * 0.5 * 0.93 * q.y * rad;
         ctx.save();
         ctx.translate(x, -(q.y - (s.e === 'medio' && q.c === '2' ? 0.045 : 0)) * rad);
@@ -2092,8 +2222,9 @@ window.onerror = function (m, f, l) {
     ['banca', 'Empezar', '¿Qué hace la banca?', 'Guarda los billetes: paga lo que se gana, cobra las vocales y recoge el dinero cuando alguien cae en quiebra.', 'banca banquero billetes repartir guardar cobrar papel funcion', 'quien reparte el dinero|quien paga|para que sirve la banca'],
     ['caja', 'Empezar', '¿Cuántos paneles trae la caja?', 'Trae 30 tarjetas con 4 enigmas cada una: 120 paneles. La app los tiene todos, más 60 extra, y podéis añadir los vuestros.', 'caja tarjetas enigmas trae contiene paneles cuantos', 'cuantas tarjetas hay|cuantos enigmas trae el juego'],
 
-    ['turno', 'El turno', '¿Qué puedo hacer en mi turno?', 'Una de estas tres cosas: girar la ruleta y decir una consonante, comprar una vocal (si tienes 100 € o más) o resolver el panel. Comprar y resolver se puede desde que el primer jugador ha girado una vez.', 'turno opciones hacer puedo elegir', 'que se puede hacer cuando me toca|que opciones tengo|me toca a mi que hago'],
+    ['turno', 'El turno', '¿Qué puedo hacer en mi turno?', 'Una de estas tres cosas: girar la ruleta y decir una consonante, comprar una vocal (si llevas 100 € o más en este panel) o resolver el panel. Comprar y resolver se puede desde que el primer jugador ha girado una vez.', 'turno opciones hacer puedo elegir', 'que se puede hacer cuando me toca|que opciones tengo|me toca a mi que hago'],
     ['girar', 'El turno', '¿Cómo se gira la ruleta?', 'Con un solo impulso y dando al menos una vuelta completa. Si no llega a darla, lo lógico es repetir el giro.', 'girar tirar ruleta vuelta completa giro entera impulso', 'la ruleta no ha dado la vuelta entera|cuantas vueltas tiene que dar|he tirado muy flojo|se puede repetir la tirada'],
+    ['sintirar', 'El turno', '¿Puedo decir una consonante sin girar antes?', 'No. Primero se gira y, si sale una cantidad, dices la consonante. Sin girar solo puedes comprar una vocal o resolver. Con el marcador puesto, la app no deja tocar una consonante hasta que se marca lo que ha salido.', 'consonante sin girar tirar antes ruleta primero letra', 'puedo decir una letra antes de tirar|digo una consonante sin haber girado|hay que girar antes de decir una letra|marcar una consonante antes de tirar|pedir consonante sin tirar la ruleta'],
     ['consonante', 'El turno', '¿Cuánto gano con una consonante?', 'La cantidad que marca la ruleta por las veces que sale la letra. Con 150 € y tres R, ganas 450 €. Y sigues jugando.', 'consonante ganar cobrar cantidad multiplicar veces letra dinero calcular marca salen', 'cuanto me pagan por cada letra|como se calcula el dinero|si hay tres letras cuanto gano|se multiplica por cada letra|la ruleta marca 200 y hay dos letras|sale la letra dos veces cuanto es'],
     ['sigo', 'El turno', '¿Sigo jugando si acierto?', 'Sí. Mientras aciertes sigues: puedes volver a girar, comprar una vocal o resolver.', 'sigo seguir acertar otra vez continuar repetir turno', 'si acierto vuelvo a tirar|cuantas veces puedo tirar seguidas|sigo tirando'],
     ['pierdo', 'El turno', '¿Cuándo se pasa el turno?', 'Cuando dices una letra que no está o que ya se había dicho; cuando caes en Quiebra, Pierde turno, x2 o ½; cuando dices una vocal sin comprarla o la compras y no está; y cuando fallas al resolver.', 'perder pasar turno cuando termina siguiente cambia acaba', 'cuando pierdo el turno|por que pierdo el turno|cuando le toca al siguiente|cuando se acaba mi turno|cuando pasa al siguiente jugador'],
@@ -2101,7 +2232,7 @@ window.onerror = function (m, f, l) {
     ['repetida', 'El turno', '¿Y si digo una letra que ya ha salido?', 'Pierdes el turno. Por eso las letras dichas se van tachando: en la app ya no se pueden volver a pulsar.', 'repetida repetir letra dicha tachada salido ya otra vez', 'digo una letra que ya se habia dicho|repito una letra|letra tachada'],
 
     ['quiebra', 'Las casillas', '¿Qué pasa si caigo en Quiebra?', 'Devuelves a la banca todo lo ganado en esta ronda y pasa el turno. Lo de las rondas anteriores no se toca. Un comodín te deja seguir jugando, pero el dinero se pierde igual.', 'quiebra perder todo dinero devolver casilla', 'me ha salido quiebra|quiebra me quita lo de las otras rondas|lo pierdo todo'],
-    ['pierde', 'Las casillas', '¿Qué es Pierde turno?', 'Pasas ahora y también la próxima vez que te toque. El dinero que llevas no lo pierdes.', 'pierde turno casilla proxima vez dos blanco', 'he caido en pierde turno|cuantos turnos pierdo|pierdo uno o dos turnos|pierde turno me quita dinero'],
+    ['pierde', 'Las casillas', '¿Qué es Pierde turno?', 'Pierdes el turno de ahora y, cuando te vuelva a tocar, se te salta una vez. Después juegas normal. El dinero que llevas no lo pierdes.', 'pierde turno casilla proxima vez dos blanco', 'he caido en pierde turno|cuantos turnos pierdo|pierdo uno o dos turnos|pierde turno me quita dinero|pierde turno es una ronda o dos'],
     ['x2', 'Las casillas', '¿Qué hace la casilla x2?', 'Dobla lo que llevas ganado en esta ronda: la banca te paga otro tanto. Después pasa el turno.', 'x2 doble doblar duplicar casilla', 'he caido en el doble|en el x2 vuelvo a tirar|por dos|me doblan lo de todas las rondas|despues del x2 sigo'],
     ['medio', 'Las casillas', '¿Qué hace la casilla ½?', 'Devuelves la mitad de lo ganado en esta ronda y pasa el turno.', 'medio mitad casilla devolver', 'he caido en la mitad|un medio|me quitan la mitad de todo'],
     ['redondeo', 'Las casillas', '¿Cómo se parte una cantidad impar con el ½?', 'El manual no lo dice. La app redondea a billetes de 50 € a favor del jugador: si llevas 150 €, devuelves 50 € y te quedas 100 €.', 'redondear mitad medio impar exacta billetes cincuenta', 'la mitad de 150|no se puede partir|no hay billetes de 25|y si no sale exacto'],
@@ -2109,11 +2240,11 @@ window.onerror = function (m, f, l) {
     ['usacomodin', 'Las casillas', '¿Cuándo puedo usar la ficha de comodín?', 'Cuando la letra que dices no está, o al caer en Pierde turno o Quiebra (ahí el dinero se pierde igual). Hay que decirlo en voz alta; devuelves la ficha y sigues jugando.', 'usar comodin ficha cuando gastar quiebra pierde turno letra gastar', 'como uso el comodin|cuando se usa el comodin|el comodin vale en quiebra|puedo usar el comodin en quiebra|el comodin me salva de la quiebra|comodin si fallo la letra'],
     ['cantidades', 'Las casillas', '¿Qué casillas tiene la ruleta?', 'Son 24: cinco de 50 €, siete de 100 €, cinco de 150 €, dos de 200 €, y una de Quiebra, Pierde turno, x2, ½ y Comodín.', 'cantidades casillas ruleta valores premios quesitos departamentos cuantas', 'cual es el premio mas alto|cuanto es lo maximo de la ruleta|que cantidades hay|cuantas casillas hay'],
 
-    ['vocal', 'Vocales', '¿Cómo se compra una vocal?', 'Necesitas tener al menos 100 € en esta ronda. Dices que compras y qué vocal, pagas 50 € a la banca y se destapan todas las que haya. Si está, sigues jugando.', 'vocal comprar precio cuesta pagar cincuenta pedir', 'cuanto cuesta una vocal|quiero comprar una vocal|cuanto dinero hace falta para comprar vocal|puedo comprar la a|cuanto vale la e|quiero la a|pido la e|pedir una vocal|cuanto es la o|puedo pedir vocal con menos de 100 euros'],
+    ['vocal', 'Vocales', '¿Cómo se compra una vocal?', 'Necesitas llevar al menos 100 € ganados en este panel. Dices que compras y qué vocal, pagas 50 € a la banca y se destapan todas las que haya. Si está, sigues jugando.', 'vocal comprar precio cuesta pagar cincuenta pedir', 'cuanto cuesta una vocal|quiero comprar una vocal|cuanto dinero hace falta para comprar vocal|puedo comprar la a|cuanto vale la e|quiero la a|pido la e|pedir una vocal|cuanto es la o|puedo pedir vocal con menos de 100 euros'],
     ['vocalveces', 'Vocales', '¿Se paga por cada vocal que salga?', 'No. Son 50 € una sola vez, salga una o salgan cinco.', 'vocal pagar cada veces una sola varias cuantas doble salen', 'hay tres aes pago tres veces|pago 50 por cada a|si sale muchas veces la vocal|salen dos pago dos veces|salen varias pago el doble'],
     ['vocalno', 'Vocales', '¿Y si la vocal que compro no está?', 'Pagas los 50 € igualmente y pasa el turno.', 'vocal no esta comprar fallar pagar igual pedir', 'compro una vocal y no hay|me devuelven el dinero de la vocal|he comprado una vocal que no estaba|compre la u y no habia|pido una vocal y no esta'],
     ['vocalsin', 'Vocales', '¿Puedo decir una vocal sin comprarla?', 'No. Después de girar hay que decir una consonante: si dices una vocal sin haberla comprado, pierdes el turno.', 'vocal sin comprar decir gratis girar pagar', 'he dicho una vocal al tirar|se pueden decir vocales gratis|puedo decir la a despues de girar|decir una vocal sin pagar|pedir una vocal sin comprar'],
-    ['quedanvocales', 'Vocales', '¿Y si solo quedan vocales?', 'Girar ya no sirve: toca comprar vocales (con 100 € o más) o resolver. La app avisa en la tele cuando ya no quedan consonantes.', 'solo quedan vocales faltan consonantes ninguna', 'ya no quedan consonantes|estan todas las consonantes|faltan solo vocales'],
+    ['quedanvocales', 'Vocales', '¿Y si solo quedan vocales?', 'Girar ya no sirve: toca comprar vocales (con 100 € o más en este panel) o resolver. La app avisa en la tele cuando ya no quedan consonantes.', 'solo quedan vocales faltan consonantes ninguna', 'ya no quedan consonantes|estan todas las consonantes|faltan solo vocales'],
 
     ['resolver', 'Resolver', '¿Cómo se resuelve el panel?', 'En tu turno dices que vas a resolver y lees la frase entera en voz alta. Si es correcta ganas la ronda y te quedas lo que llevas. Los demás devuelven lo de esa ronda.', 'resolver panel solucion acertar frase adivinar decir', 'quiero resolver|ya se la frase|como digo la solucion|se el panel que hago'],
     ['resolvermal', 'Resolver', '¿Y si fallo al resolver?', 'Quedas fuera hasta la ronda siguiente y el turno pasa a otro. Puedes corregirte sobre la marcha, antes de acabar la frase, pero no añadir palabras que no están.', 'resolver mal fallar equivocarse eliminado fuera incorrecto', 'me he equivocado al resolver|digo mal la frase|he dicho mal una palabra|me puedo corregir al resolver|si me equivoco en la solucion'],
@@ -2123,7 +2254,7 @@ window.onerror = function (m, f, l) {
     ['otros', 'Resolver', '¿Qué pasa con el dinero de los que no resuelven?', 'Lo ganado en esa ronda vuelve a la banca. Lo que tenían guardado de rondas anteriores es suyo.', 'dinero demas otros jugadores devolver pierden ronda otro resuelve llevo ganado', 'los demas pierden su dinero|se quedan los otros con lo suyo|que hacen los que no han ganado|otro resuelve el panel que pasa con lo mio|pierdo lo ganado si resuelve otro'],
 
     ['guardado', 'Dinero', '¿Puedo perder lo ganado en rondas anteriores?', 'No. Lo que te llevas al resolver un panel queda guardado: ni Quiebra ni ½ lo tocan.', 'rondas anteriores dinero guardado seguro perder', 'el dinero de antes esta a salvo|me pueden quitar lo que gane antes|dinero acumulado'],
-    ['comprardinero', 'Dinero', '¿Puedo comprar vocales con el dinero de otras rondas?', 'El manual pide tener 100 € y habla del dinero de la ronda. Lo más sencillo es contar solo lo ganado en el panel que se está jugando.', 'comprar vocal dinero anteriores rondas guardado usar', 'uso el dinero de la ronda anterior para la vocal'],
+    ['comprardinero', 'Dinero', '¿Puedo comprar vocales con el dinero de otras rondas?', 'En la app, no: hay que llevar al menos 100 € ganados en el panel que se está jugando, y lo guardado de otras rondas no se toca. El manual solo dice «al menos 100 euros», sin aclararlo.', 'comprar vocal dinero anteriores rondas guardado usar', 'uso el dinero de la ronda anterior para la vocal|pagar la vocal con dinero de antes'],
 
     ['tiempo', 'Lo que el manual no dice', '¿Hay límite de tiempo?', 'El manual no pone ninguno. Si alguien se eterniza, podéis acordar 20 segundos por turno.', 'tiempo limite segundos reloj rapido', 'cuanto tiempo tengo|cuanto puedo pensar|tarda mucho'],
     ['empate', 'Lo que el manual no dice', '¿Y si hay empate al final?', 'El manual no lo cuenta. Lo más justo es un panel de desempate entre los empatados.', 'empate desempate igual mismo dinero final', 'dos tienen el mismo dinero|hemos empatado'],
@@ -2131,16 +2262,17 @@ window.onerror = function (m, f, l) {
     ['todosfuera', 'Lo que el manual no dice', '¿Y si fallan todos al resolver?', 'El manual no lo dice. Lo lógico es destapar el panel (pulsa Resolver y luego «Destapar el panel sin ganador») y que nadie cobre esa ronda.', 'todos fallan fuera eliminados nadie resuelve acertar ninguno', 'nadie sabe la frase|nos hemos equivocado todos|no lo saca nadie|todos eliminados|nadie acierta el panel|ninguno sabe la solucion'],
 
     ['conectar', 'La app', '¿Cómo conecto la tele?', 'Toca el icono de la tele, arriba en el mando. Ahí pone la dirección que hay que escribir en el navegador de internet de la tele, y los pasos que faltan.', 'conectar tele wifi direccion navegador enlazar', 'como se ve en la tele|como lo pongo en la television|no se como conectar la tele|como lo paso a la tele'],
-    ['otromando', 'La app', '¿Puedo usar dos móviles a la vez?', 'Sí, los que queráis. En el mando, toca el icono de la tele y enfoca el código QR con el otro móvil. Todos ven y manejan la misma partida.', 'movil otro dos mandos varios tablet conectar qr', 'como conecto otro movil|se puede con la tablet y el movil|añadir otro mando'],
+    ['otromando', 'La app', '¿Puede jugar cada uno desde su móvil?', 'Sí. En un mando que ya esté jugando, toca el icono de la tele y enfoca con cada móvil el código QR que sale ahí. Cada persona elige su nombre y, en su turno, solo funciona su móvil. Por quien no tenga juega el aparato que sea de todos. Se cambia en el menú, en «De quién es este móvil».', 'movil otro dos mandos varios tablet conectar qr', 'como conecto otro movil|se puede con la tablet y el movil|añadir otro mando|jugar cada uno desde su movil|cada uno con su telefono|varios moviles a la vez|jugar sin pasarnos la tablet|cada jugador con su dispositivo|usar dos moviles a la vez|quiere usar su telefono|otro jugador toca en mi turno|que los demas no puedan tocar cuando me toca|hacer trampas con el movil|solo funcione el movil de quien le toca'],
+    ['entrar', 'La app', '¿Puede entrar alguien con la partida empezada?', 'Sí, en cualquier momento. Enfoca con su móvil el código QR que sale al tocar el icono de la tele en otro mando y escribe su nombre donde pone «¿No estás en la lista?». Juega detrás de la última persona y nadie pierde dinero. También se puede apuntar desde «Jugadores y marcador».', 'entrar unirse añadir apuntar incluir jugador nuevo mitad partida empezada tarde', 'como me incluyo a mitad de la partida|se une otra persona|añadir un jugador con la partida empezada|ha llegado alguien mas y quiere jugar|apuntar a otro jugador ahora|me quiero unir a la partida'],
     ['noconecta', 'La app', 'La tele o el móvil no se conectan', 'Recarga la página, que suele bastar. Si la app va desde el ordenador, mira que todos estén en la misma wifi (ojo con la de invitados), que su ventana siga abierta y que, si Windows preguntó por el cortafuegos, se le dijera que sí.', 'no conecta funciona desconectado wifi cortafuegos error cargar falla perdida', 'la tele no va|se ha desconectado|no carga la pagina|no funciona el qr|sin conexion|la tele no se conecta|el movil no se conecta'],
-    ['sonido', 'La app', '¿Cómo quito el sonido o la música?', 'Arriba en el mando hay dos botones: la nota quita la música y el altavoz, los efectos. En Ajustes puedes cambiar el volumen de cada uno y elegir si suena en la tele o en el mando.', 'sonido musica quitar apagar volumen silencio bajar efectos', 'quiero apagar la musica|como bajo el volumen|no quiero ruido|silenciar'],
+    ['sonido', 'La app', '¿Cómo cambio o quito la música y los sonidos?', 'Arriba en el mando hay dos botones: la nota quita la música y el altavoz, los efectos. En Ajustes puedes elegir qué música suena, cambiar el volumen de cada uno y decidir si se oye en la tele o en el mando.', 'sonido musica quitar apagar volumen silencio bajar efectos', 'quiero apagar la musica|como bajo el volumen|no quiero ruido|silenciar|cambiar la musica|elegir otra musica|poner otra cancion|que musicas hay'],
     ['nosuena', 'La app', 'No se oye nada en la tele', 'Pulsa una vez OK con el mando de la tele: los navegadores no dejan sonar nada hasta que se toca algo. Mira también que en el mando no estén apagados la nota y el altavoz.', 'no suena oye sonido tele silencio activar muda mudo volumen', 'la tele no suena|no hay sonido|no se escucha|la tele esta muda|la tele se ha quedado sin sonido'],
     ['ocultar', 'La app', '¿Cómo dejo solo el panel en la tele?', 'En el mando, entra en Ajustes y, donde pone «En la tele», toca «Solo el panel». Ahí también se puede quitar o poner cada cosa por separado: pista, letras, cálculo, marcador y luces.', 'ocultar esconder solo panel tele quitar mostrar ver', 'que solo se vea el panel|quitar las letras de la tele|esconder cosas|no quiero ver el marcador'],
     ['crear', 'La app', '¿Cómo añado mis propios paneles?', 'En el mando toca Panel, luego Míos y luego Crear panel. Escribes la frase y la pista, y ves cómo queda. También puedes pegar una lista entera de golpe.', 'crear añadir paneles propios nuevos inventar frases ampliar lista refranes peliculas canciones familia', 'quiero meter mas frases|hacer un panel nuevo|ampliar el juego|añadir mas paneles|inventar paneles|meter refranes|poner frases de la familia'],
-    ['deshacer', 'La app', 'Me he equivocado, ¿cómo lo deshago?', 'Con el botón Deshacer del mando. Vuelve atrás jugada a jugada, todas las veces que haga falta, y el dinero se recalcula solo.', 'deshacer equivocado error corregir atras borrar pulsado jugada anterior volver', 'he pulsado mal|le he dado a otra letra sin querer|volver atras|he marcado una letra que no era|volver a la jugada anterior|quitar la ultima jugada'],
+    ['deshacer', 'La app', 'Me he equivocado, ¿cómo lo deshago?', 'Con el botón Deshacer del mando. Vuelve atrás jugada a jugada, todas las veces que haga falta, y el dinero se recalcula solo. Con un móvil por persona, lo hace quien tenga el turno o el aparato que sea de todos.', 'deshacer equivocado error corregir atras borrar pulsado jugada anterior volver', 'he pulsado mal|le he dado a otra letra sin querer|volver atras|he marcado una letra que no era|volver a la jugada anterior|quitar la ultima jugada'],
     ['virtual', 'La app', 'No tenemos la ruleta, ¿qué hacemos?', 'Pulsa Ruleta en el mando: gira en la tele y en el móvil a la vez. Tiene las mismas 24 casillas que la de la caja, en el mismo orden.', 'ruleta virtual perdido girar app movil falta rota', 'hemos perdido la ruleta|se ha roto la ruleta|como tiro en la app|ruleta en la tele'],
     ['marcador', 'La app', '¿Puede la app llevar el dinero?', 'Sí, si queréis. En el menú del mando entra en «Jugadores y marcador» y escribid los nombres: la app suma, resta y pasa el turno sola. Si no los ponéis, el dinero va solo con los billetes de la caja.', 'marcador dinero cuentas jugadores nombres puntos llevar sumar', 'apuntar los nombres|que la app cuente el dinero|llevar las cuentas|poner jugadores'],
-    ['solucion', 'La app', '¿Cómo veo la solución del panel?', 'Pulsa Resolver y mantén el dedo en el recuadro de la solución: se ve mientras aprietas y solo en ese mando.', 'solucion ver comprobar mirar panel respuesta', 'como compruebo si es correcto|donde esta la respuesta|ver la frase'],
+    ['solucion', 'La app', '¿Cómo veo la solución del panel?', 'Pulsa Resolver y mantén el dedo en el recuadro de la solución: se ve mientras aprietas y solo en ese mando. Si cada uno juega con su móvil, la ven los demás y no quien resuelve.', 'solucion ver comprobar mirar panel respuesta', 'como compruebo si es correcto|donde esta la respuesta|ver la frase'],
     ['jugados', 'La app', '¿Se repiten los paneles?', 'Al azar no salen los ya jugados hasta que se acaban. En la lista aparecen marcados y en Ajustes puedes borrar esa memoria.', 'repetir paneles jugados azar marcados memoria salido dia otra', 'ya hemos jugado este panel|que paneles hemos jugado|empezar de cero los paneles|este panel ya ha salido|ese panel ya lo hicimos|no repetir paneles'],
     ['apagada', 'La app', '¿Se apaga sola la pantalla?', 'No: mientras la app está abierta y a la vista, la pantalla se queda encendida. Si en tu aparato se apagara, toca una vez la pantalla al abrir la app y mira que no esté puesto el ahorro de batería.', 'pantalla apaga apagar sola bloquea bloquear duerme suspende encendida tablet movil', 'se me apaga la tablet|que no se bloquee el movil|se duerme la pantalla|la pantalla se apaga todo el rato'],
     ['preguntar', 'La app', '¿Puedo preguntar hablando?', 'Sí. Si ves el botón del micrófono, púlsalo y habla. Si no aparece, toca el cuadro de texto y usa el micrófono del teclado del móvil: hace lo mismo.', 'microfono hablar voz dictar preguntar', 'no sale el microfono|como uso el microfono']
@@ -2405,7 +2537,7 @@ window.onerror = function (m, f, l) {
   function puedeInternet() { return !!(window.crypto && crypto.subtle && window.WebSocket && window.TextEncoder); }
 
   function internet(codigo, yo, al) {
-    var relevos = [], llave = null, vistos = {}, orden = [], cerrado = false, unida = false, pendientes = {};
+    var relevos = [], llave = null, vistos = {}, orden = [], cerrado = false, unida = false, abiertos = 0, pendientes = {};
 
     function cifra(m) {
       var iv = crypto.getRandomValues(new Uint8Array(12));
@@ -2426,11 +2558,12 @@ window.onerror = function (m, f, l) {
       }, function () { /* ruido de otra sala */ });
     }
     function cambia() {
-      var hay = relevos.some(function (x) { return x.abierto(); });
+      var hay = relevos.filter(function (x) { return x.abierto(); }).length, antes = abiertos;
+      abiertos = hay;
       if (hay && !unida) {
         unida = true; al.abierto();
         Object.keys(pendientes).forEach(function (t) { var m = pendientes[t]; delete pendientes[t]; manda(m); });
-      } else if (!hay && unida) { unida = false; al.cerrado(); }
+      } else if (!hay && unida) { unida = false; al.cerrado(); } else if (hay > antes) al.otro(); /* se ha abierto el segundo camino */
     }
     function manda(m) {
       if (!llave || !unida) { if (m.t !== 'h') pendientes[m.t] = m; return; }
@@ -2485,10 +2618,11 @@ window.onerror = function (m, f, l) {
   function escribe(k, v) { try { localStorage.setItem('ruleta.' + k, JSON.stringify(v)); } catch (err) { /* modo privado o lleno */ } }
 
   /* ---------- Gustos de este aparato (no se comparten) ---------- */
-  var PREF = { rol: '', panel: 'auto', cantidades: 1, marcador: 1, suena: 'auto', vibra: 1, sala: '', al: ['caja'] };
+  /* `soy`: de quién es este aparato (identificador de jugador; '' = de todos; null = sin preguntar todavía) */
+  var PREF = { rol: '', soy: null, panel: 'auto', cantidades: 1, marcador: 1, suena: 'auto', vibra: 1, sala: '', al: ['caja'] };
   var pref = lee('pref') || {};
   for (var k in PREF) if (pref[k] === undefined) pref[k] = PREF[k];
-  function ponPref(c) { for (var x in c) pref[x] = c[x]; escribe('pref', pref); avisa('pref'); }
+  function ponPref(c) { for (var x in c) pref[x] = c[x]; escribe('pref', pref); avisa('pref'); presenta(); }
 
   var oyentes = [], via = null, latido = 0, reloj = 0, enviaB = 0, enviaE = 0, corte = 0;
   /* La partida de este aparato es la que se está jugando en la sala (y no otra que tenía guardada) */
@@ -2496,7 +2630,7 @@ window.onerror = function (m, f, l) {
   var S = {
     yo: N.uid(), rol: '', e: N.estadoNuevo(), r: null, b: B.completa(lee('b')), gente: {},
     modo: 'sola', unida: false, servidor: null, codigo: '', pref: pref, ponPref: ponPref,
-    al: function (f) { oyentes.push(f); }, haz: haz, cambiaB: cambiaB, hay: hay, entra: entra, direccion: direccion, cambiaSala: cambiaSala
+    al: function (f) { oyentes.push(f); }, haz: haz, cambiaB: cambiaB, hay: hay, mio: mio, otros: otros, puede: puede, entra: entra, direccion: direccion, cambiaSala: cambiaSala
   };
 
   /* La partida a medias se recupera si es de hace poco; de una de otro día solo quedan los ajustes */
@@ -2513,7 +2647,22 @@ window.onerror = function (m, f, l) {
     S.r = N.resumen(e2);
     escribe('e', e2);
     avisa('estado', antes, deFuera);
+    presenta();
   }
+
+  /* ---------- De quién es cada aparato ---------- */
+  function mio() {
+    return pref.soy && S.e.partida.jugadores.some(function (j) { return j.id === pref.soy; }) ? pref.soy : '';
+  }
+  /* De quién son los demás mandos. Uno con la pantalla apagada no cuenta: así otro puede jugar por esa persona. */
+  function otros() {
+    return Object.keys(S.gente).map(function (id) { return S.gente[id]; }).filter(function (g) { return g.rol === 'mando' && g.soy !== '-'; }).map(function (g) { return g.soy; });
+  }
+  function puede(que) { return N.puede(S.e, S.r, que, S.rol === 'mando' ? mio() : '', otros()); }
+  var dije = '', saludos = 0, idos = {};
+  function soyAhora() { return document.hidden ? '-' : mio(); }
+  /* Si cambia de quién es, los demás se enteran al momento */
+  function presenta() { if (via && soyAhora() !== dije) late(); }
 
   /* Hace una jugada aquí y se la cuenta a los demás. Devuelve false si no procede. */
   function haz(tipo, datos) {
@@ -2541,20 +2690,28 @@ window.onerror = function (m, f, l) {
   /* ---------- Hablar con los demás ---------- */
   function manda(m) { if (via) via.manda(m); }
   function mandaE() { manda({ t: 'e', e: S.e, fija: fija ? 1 : 0 }); }
-  function late() {
-    manda({ t: 'h', rol: S.rol, linea: S.e.linea, rev: S.e.rev, por: S.e.por, hora: S.e.hora, fija: fija ? 1 : 0, firma: B.firma(S.b) });
+  /* `pide`: 1 para que contesten todos, o el aparato del que se quiere saber si sigue ahí */
+  function late(pide) {
+    dije = soyAhora();
+    manda({ t: 'h', n: ++saludos, q: pide || 0, rol: S.rol, soy: dije, linea: S.e.linea, rev: S.e.rev, por: S.e.por, hora: S.e.hora, fija: fija ? 1 : 0, firma: B.firma(S.b) });
   }
+
+  function saluda() { late(1); }
 
   function recibe(m) {
     if (m.yo === S.yo) return;
     if (m.t === 'adios') {
-      if (S.gente[m.yo]) { delete S.gente[m.yo]; avisa('gente'); }
+      /* Por internet, uno de los dos caminos puede darlo por perdido y seguir vivo en el otro: se le pregunta */
+      if (S.gente[m.yo]) { delete S.gente[m.yo]; idos[m.yo] = Date.now(); avisa('gente'); late(m.yo); }
       return;
     }
     if (m.yo !== 'servidor' && m.t === 'h') {
-      var nuevo = !S.gente[m.yo] || S.gente[m.yo].rol !== m.rol;
-      S.gente[m.yo] = { rol: m.rol, visto: Date.now() };
-      if (nuevo) { avisa('gente', m.rol); late(); }
+      /* Por internet hay dos caminos: un saludo anterior puede llegar después que el último */
+      if (S.gente[m.yo] && m.n < S.gente[m.yo].n) return;
+      var g = S.gente[m.yo], nuevo = !g || g.rol !== m.rol, soy = typeof m.soy === 'string' ? m.soy.slice(0, 16) : '';
+      S.gente[m.yo] = { rol: m.rol, soy: soy, n: Number(m.n) || 0, visto: Date.now() };
+      if (nuevo || g.soy !== soy) avisa('gente', nuevo && Date.now() - (idos[m.yo] || 0) > 3000 ? m.rol : '');
+      if (nuevo || m.q === 1 || m.q === S.yo) late();
       /* Si el otro va atrasado, se le manda lo último (con un pequeño azar para no contestar todos a la vez) */
       if (N.masNuevo(S.e, m, fija, m.fija)) {
         clearTimeout(enviaE);
@@ -2582,7 +2739,9 @@ window.onerror = function (m, f, l) {
 
   function conecta() {
     var al = {
-      abierto: function () { clearTimeout(corte); S.unida = true; late(); avisa('enlace'); },
+      /* El primer saludo puede perderse mientras la conexión se asienta: se repite un poco después */
+      abierto: function () { clearTimeout(corte); S.unida = true; saluda(); setTimeout(saluda, 1500); avisa('enlace'); },
+      otro: saluda,
       /* Un corte de un par de segundos (un móvil que se despierta) no merece ni mencionarse */
       cerrado: function () {
         clearTimeout(corte);
@@ -2645,7 +2804,7 @@ window.onerror = function (m, f, l) {
   })();
 
   document.addEventListener('visibilitychange', function () {
-    if (!document.hidden && via) { via.despierta(); setTimeout(late, 150); }
+    if (document.hidden) presenta(); else if (via) { via.despierta(); setTimeout(saluda, 150); }
   });
   window.addEventListener('online', function () { if (via) via.despierta(); });
 
@@ -2708,6 +2867,11 @@ window.onerror = function (m, f, l) {
     var a = S.e.ajustes;
     R.sonido.ajusta({ activo: suenaAqui(), efectos: a.efectos, musica: a.musica, volEfectos: a.volEfectos, volMusica: a.volMusica });
   }
+  /* La música elegida en Ajustes. Con «varia» toca una distinta en cada ronda. */
+  function sintonia() {
+    var s = S.e.ajustes.sintonia, l = N.SINTONIAS;
+    return s === 'varia' ? l[Math.max(0, S.e.partida.ronda - 1) % l.length] : s;
+  }
   var musicaLuego = 0;
   function musicaDe() {
     clearTimeout(musicaLuego);
@@ -2715,10 +2879,10 @@ window.onerror = function (m, f, l) {
     if (S.r.fin === 'resuelto') {
       /* Tras la fanfarria y los aplausos vuelve la sintonía */
       R.sonido.musica('');
-      musicaLuego = setTimeout(function () { R.sonido.musica('plato'); }, 9000);
+      musicaLuego = setTimeout(function () { R.sonido.musica(sintonia()); }, 9000);
       return;
     }
-    R.sonido.musica('plato');
+    R.sonido.musica(sintonia());
   }
 
   /* Lo que suena con cada jugada. Las letras y la ruleta llevan sus propios tiempos. */
@@ -2804,9 +2968,15 @@ window.onerror = function (m, f, l) {
     try { var p = f.call(d); if (p && p.catch) p.catch(function () {}); } catch (err) { /* no se puede: da igual */ }
   }
 
+  /* Lo que se contesta a quien toca cuando no es su turno */
+  function quienJuega() {
+    var j = S.e.partida.jugadores[S.r.turno];
+    return j ? 'Ahora juega ' + j.n + (S.otros().indexOf(j.id) >= 0 ? ', en su móvil' : '') : '';
+  }
+
   R.ui = {
     $: $, $$: $$, esc: esc, ic: ic, pasoLetra: pasoLetra, suenaAqui: suenaAqui, ajustaSonido: ajustaSonido, musicaDe: musicaDe,
-    suenaJugada: suenaJugada, suenaParada: suenaParada, desvela: desvela, pantallaCompleta: pantallaCompleta, euros: N.euros
+    suenaJugada: suenaJugada, suenaParada: suenaParada, desvela: desvela, pantallaCompleta: pantallaCompleta, quienJuega: quienJuega, euros: N.euros
   };
 })(window.R = window.R || {});
 
@@ -2836,7 +3006,7 @@ window.onerror = function (m, f, l) {
     $('.t-abc').innerHTML = N.ABC.map(function (l) {
       return '<button tabindex="-1" data-l="' + l + '" class="' + (N.ES_VOCAL[l] ? 'vocal' : '') + '">' + l + '</button>';
     }).join('');
-    $('.t-abc').addEventListener('click', function (ev) { var l = ev.target.getAttribute('data-l'); if (l && tocado) S.haz('letra', { l: l }); });
+    $('.t-abc').addEventListener('click', function (ev) { var l = ev.target.getAttribute('data-l'); if (l && tocado) pideLetra(l); });
     $('.tele').addEventListener('click', toca);
     $('.t-salir').addEventListener('click', function (ev) { ev.stopPropagation(); R.cambiaRol('mando'); });
     document.addEventListener('keydown', tecla);
@@ -2882,9 +3052,27 @@ window.onerror = function (m, f, l) {
     if ((ev.ctrlKey && (ev.key === 'z' || ev.key === 'Z')) || ev.key === 'Backspace') { S.haz('deshacer'); ev.preventDefault(); return; }
     if (ev.ctrlKey) return;
     var l = (ev.key || '').toUpperCase();
-    if (l.length === 1 && N.ABC.indexOf(l) >= 0) { toca(); S.haz('letra', { l: l }); return; }
-    if (/^[1-4]$/.test(l)) { toca(); S.haz('tirada', { v: N.CANTIDADES[l - 1] }); return; }
-    if (ev.key === ' ' && S.e.panel && !S.r.fin && !S.r.resolviendo) { S.haz('tirada', R.tele.tirada()); ev.preventDefault(); }
+    if (l.length === 1 && N.ABC.indexOf(l) >= 0) { toca(); pideLetra(l); return; }
+    if (/^[1-4]$/.test(l)) { toca(); pideTirada({ v: N.CANTIDADES[l - 1] }); return; }
+    if (ev.key === ' ' && S.e.panel && !S.r.fin && !S.r.resolviendo) { pideTirada(R.tele.tirada()); ev.preventDefault(); }
+  }
+
+  /* Si lo que se pide con el teclado no se puede, se dice abajo unos segundos por qué */
+  var dicho = '', relojDicho = 0;
+  function dice(t) {
+    dicho = t;
+    clearTimeout(relojDicho);
+    relojDicho = setTimeout(function () { dicho = ''; chivato(); }, 4500);
+    chivato();
+  }
+  function pideLetra(l) {
+    if (!S.e.panel || S.r.fin || S.r.resolviendo || S.r.letras[l]) return;
+    if (!S.puede('juega')) dice(U.quienJuega());
+    else if (!S.haz('letra', { l: l })) dice(N.porQueNo(S.e, S.r, l));
+  }
+  function pideTirada(d) {
+    if (!S.puede('juega')) dice(U.quienJuega());
+    else if (!S.haz('tirada', d) && S.r.tirada) dice('Han salido ' + N.euros(S.r.tirada) + ': falta decir una consonante');
   }
 
   function alCambiar(que, antes) {
@@ -2946,13 +3134,13 @@ window.onerror = function (m, f, l) {
   function pintaPanel(aviso) {
     var e = S.e, r = S.r, a = e.ajustes, m = r.panel, z = $('.t-centro').getBoundingClientRect();
     var pista = a.pista && e.panel.p ? e.panel.p : '';
-    var clave = [N.clave(e.panel), e.panel.t, Math.round(z.width), Math.round(z.height), pista ? 1 : 0, a.ventanas].join('|');
+    var clave = [N.clave(e.panel), e.panel.t, Math.round(z.width), Math.round(z.height), pista || a.numero ? 1 : 0, a.ventanas].join('|');
     var p = $('.t-pista');
     p.hidden = !pista;
     if (p.textContent !== pista) p.textContent = pista;
     if (clave !== panelPuesto) {
       panelPuesto = clave;
-      montaPanel(m, z, !!pista, a.ventanas && e.panel.o === 'caja');
+      montaPanel(m, z, !!(pista || a.numero), a.ventanas && e.panel.o === 'caja');
       p.style.fontSize = '';
       /* que no tape los datos de las esquinas */
       var tope = Math.min($('.t-marco').offsetWidth * 0.94, 120 * rem), ancho = p.scrollWidth;
@@ -2982,8 +3170,9 @@ window.onerror = function (m, f, l) {
     }
   }
 
-  function montaPanel(m, z, conPista, numeros) {
-    var PROP = m.filas === 3 ? 1.2 : 1.16, HUECO = 0.07, filo = 3.5 * rem, arriba = conPista ? 3.4 * rem : 0;
+  /* `deja` reserva sitio arriba para la pista o para los letreros de las esquinas */
+  function montaPanel(m, z, deja, numeros) {
+    var PROP = m.filas === 3 ? 1.2 : 1.16, HUECO = 0.07, filo = 3.5 * rem, arriba = deja ? 3.4 * rem : 0;
     var w = z.width - filo * 2, h = z.height - filo * 2 - arriba;
     var c = Math.floor(Math.min(w / (m.columnas + (m.columnas - 1) * HUECO), h / (m.filas * PROP + (m.filas - 1) * HUECO)));
     var g = Math.max(2, Math.round(c * HUECO)), alto = Math.round(c * PROP);
@@ -3174,7 +3363,8 @@ window.onerror = function (m, f, l) {
     var z = $('.t-chivato'), t = '';
     if (!z) return;
     if (S.e.panel) {
-      if (S.modo !== 'sola' && sinUnion > 1) t = 'Sin conexión ' + (S.modo === 'local' ? 'con el ordenador' : 'a internet') + '. Reconectando…';
+      if (dicho) t = dicho;
+      else if (S.modo !== 'sola' && sinUnion > 1) t = 'Sin conexión ' + (S.modo === 'local' ? 'con el ordenador' : 'a internet') + '. Reconectando…';
       else if (S.modo !== 'sola' && U.suenaAqui() && !R.sonido.listo() && (S.e.ajustes.efectos || S.e.ajustes.musica)) t = 'Pulsa OK en el mando de la tele para activar el sonido';
       else if (S.modo !== 'sola' && sinMando > 4) t = 'Mando desconectado: abre la página en el móvil';
     }
@@ -3224,7 +3414,9 @@ window.onerror = function (m, f, l) {
 (function (R) {
   'use strict';
   var S = R.sala, N = R.nucleo, B = R.biblioteca, U = R.ui, $ = U.$, $$ = U.$$, esc = U.esc, ic = U.ic, E = N.euros;
-  var app, vistoAviso = '', relojes = [], girando = false, rueda = null, cas = [], modo = '', hoja = '', dato = {}, tablero = '', cortado = false;
+  var app, vistoAviso = '', relojes = [], girando = false, rueda = null, cas = [], modo = '', hoja = '', dato = {}, tablero = '', cortado = false, montado = 0, tocaba, pregunta = 0, preguntado = 0, entrando = null;
+  var CASILLA = { x2: '×2', medio: '½', comodin: 'Comodín', pierde: 'Pierde turno', quiebra: 'Quiebra' };
+  var SINTONIA = [['plato', 'Plató'], ['rumba', 'Rumba'], ['swing', 'Swing'], ['bossa', 'Bossa'], ['ochenta', 'Años 80'], ['misterio', 'Misterio']];
   var ORIGEN = { caja: 'De la caja', extra: 'Extra', mio: 'Míos' };
 
   function luego(f, seg) { relojes.push(setTimeout(f, seg * 1000)); }
@@ -3250,6 +3442,9 @@ window.onerror = function (m, f, l) {
       var b = ev.target;
       while (b && b !== app && !(b.getAttribute && b.getAttribute('data-a'))) b = b.parentNode;
       if (!b || b === app || b.disabled) return;
+      /* Al cambiar de botones, un doble toque caería en lo que acaba de aparecer debajo del dedo */
+      if (Date.now() - montado < 500 && $('.m-mandos').contains(b)) return;
+      if (Date.now() - preguntado < 600) return;
       var f = A[b.getAttribute('data-a')];
       if (f) f(b, ev);
     });
@@ -3257,6 +3452,7 @@ window.onerror = function (m, f, l) {
     window.addEventListener('resize', mide);
     S.al(alCambiar);
     vistoAviso = S.e.aviso.id;
+    pregunta = Date.now();
     mide();
     U.ajustaSonido();
     U.musicaDe();
@@ -3278,6 +3474,15 @@ window.onerror = function (m, f, l) {
       paraRelojes();
       U.musicaDe();
       girando = false;
+      if (deFuera) {
+        if (!antes.partida.jugadores.length) pregunta = Date.now();
+        /* Si dos personas se apuntan a la vez, una jugada pisa a la otra: quien se queda fuera vuelve a entrar */
+        if (entrando && entrando.veces < 3 && Date.now() < entrando.hasta && S.e.partida.jugadores.length && !S.mio()) {
+          var x = entrando;
+          entrando = null;
+          setTimeout(function () { entro(x.n, x.veces + 1); }, 150 + Math.random() * 500);
+        }
+      }
       if (nuevo && nuevo.t === 'giro') {
         girando = true;
         if (!deFuera && rueda) gira(nuevo);
@@ -3290,6 +3495,7 @@ window.onerror = function (m, f, l) {
       pinta(nuevo);
     } else {
       pinta(null);
+      if (que === 'enlace' && S.unida) esperaOtros();
       if (que === 'enlace' && S.modo !== 'sola') {
         if (!S.unida) { cortado = true; toast('Se ha cortado la conexión. Reintentando…'); } else if (cortado) { cortado = false; toast('Conexión recuperada'); }
       } else if (que === 'gente' && antes === 'tele' && !cortado) toast('Tele conectada');
@@ -3327,12 +3533,35 @@ window.onerror = function (m, f, l) {
     /* Con panel y jugadores a la vez en un móvil se aprieta lo demás para que las letras no se queden enanas */
     $('.mando').className = 'mando ' + (mide.ancho ? 'm-ancho' : e.panel && verPanel() && e.partida.jugadores.length && S.pref.marcador ? 'm-alto m-prieto' : 'm-alto');
     pintaTablero(aviso);
-    pintaJugadores();
+    /* Mientras gira la ruleta no se enseña aún a quién le toca ni cuánto tiene: sería contar el final */
+    if (!girando) pintaJugadores();
     pintaResultado();
     /* Solo se vuelve a montar si cambia algo: así no se pierde el dedo puesto sobre la solución */
-    var c = [m, N.clave(e.panel), e.rev * (m === 'fin'), m === 'fin' ? quedanDe(S.pref.al[0]) : '', m === 'vacio' && hayTele ? 1 : 0].join('|');
-    if (c !== modo) { modo = c; montaModo(m); }
+    var c = [m, N.clave(e.panel), e.rev * (m === 'fin'), m === 'fin' ? quedanDe(S.pref.al[0]) : '', m === 'vacio' && hayTele ? 1 : 0, m === 'resolver' && S.puede('juzga')].join('|');
+    if (c !== modo) { if (modo) montado = Date.now(); modo = c; montaModo(m); }
     if (m === 'jugar') pintaTeclas();
+    if (!girando) { avisaTurno(m); quizaPregunta(); }
+  }
+  /* Con su propio móvil, cada cual se entera de que le toca aunque esté mirando la tele */
+  function avisaTurno(m) {
+    var j = S.e.partida.jugadores[S.r.turno], toca = m === 'jugar' && !!j && j.id === S.mio();
+    if (toca && tocaba === false) { vibra([60, 50, 60]); toast('¡Te toca!'); }
+    tocaba = toca;
+  }
+  /* Si al conectar no hay más mandos, este es el primero: no se le pregunta nada a medio jugar cuando lleguen otros */
+  function esperaOtros() {
+    if (pregunta) pregunta = Date.now();
+    setTimeout(function () { if (!S.otros().length) pregunta = 0; }, 10000);
+  }
+  /* A quien entra en una partida con otros mandos y nombres puestos se le pregunta de quién es este. Solo una vez. */
+  function quizaPregunta() {
+    var p = S.pref;
+    if (!pregunta || hoja || rueda) return;
+    if (Date.now() - pregunta > 25000 || p.soy === '') { pregunta = 0; return; }
+    /* Si este móvil ya es de alguien de la lista no hace falta; puede que aún se vea su partida de antes y no la de la sala */
+    if (!S.e.partida.jugadores.length || !S.otros().length || S.mio()) return;
+    pregunta = 0; preguntado = Date.now();
+    abre('quien');
   }
   function icono(a, n, clase, dice) {
     var b = $('[data-a="' + a + '"]');
@@ -3384,10 +3613,10 @@ window.onerror = function (m, f, l) {
     z.hidden = !J.length || !S.pref.marcador;
     if (z.hidden) return;
     z.className = 'm-jug' + (J.length > 4 ? ' muchos' : '');
-    var tot = N.totales(e, r);
+    var tot = N.totales(e, r), yo = S.mio();
     z.innerHTML = J.map(function (j, i) {
       var com = e.panel ? r.comodines[i] : e.partida.comodines[i] || 0;
-      return '<button data-a="jugador" data-i="' + i + '" class="j-' + j.c + (r.turno === i && !r.fin ? ' toca' : '') + (r.fuera[i] ? ' fuera' : '') + '"><b>' + esc(j.n) + '</b><span>' +
+      return '<button data-a="jugador" data-i="' + i + '" class="j-' + j.c + (r.turno === i && !r.fin ? ' toca' : '') + (r.fuera[i] ? ' fuera' : '') + '"><b>' + esc(j.n) + (j.id === yo ? ' (tú)' : '') + '</b><span>' +
         E(r.fin || !e.panel ? tot[i] : r.dinero[i]) + '</span>' + (com ? '<i>' + com + '</i>' : '') + '</button>';
     }).join('');
   }
@@ -3399,7 +3628,7 @@ window.onerror = function (m, f, l) {
     z.className = 'm-res ' + f.clase;
     z.innerHTML = '<div>' + (S.e.panel && S.e.panel.p ? '<em>' + esc(S.e.panel.p) + '</em>' : '') + '<b>' + (f.letra && S.r.ultimo.n ? 'La ' + f.letra + ': ' + f.titulo.charAt(0) + f.titulo.slice(1).toLowerCase() : esc(f.titulo)) + '</b>' +
       (det ? '<span>' + det + '</span>' : '') + (q ? '<span><strong>' + q + '</strong></span>' : '') + '</div>' +
-      (S.r.puedeUsar >= 0 ? '<button class="bot oro" data-a="usa">Usar comodín</button>' : '');
+      (S.r.puedeUsar >= 0 && S.puede('usa') ? '<button class="bot oro" data-a="usa">Usar comodín</button>' : '');
   }
 
   function montaModo(m) {
@@ -3411,7 +3640,10 @@ window.onerror = function (m, f, l) {
       z.innerHTML = '<div class="m-cant"' + (S.pref.cantidades ? '' : ' hidden') + '>' + C + '</div><div class="m-abc">' +
         N.ABC.map(function (l) { return '<button data-a="letra" data-l="' + l + '">' + l + '</button>'; }).join('') +
         '<button class="desh" data-a="deshacer" aria-label="Deshacer">' + ic('atras') + '<small>Deshacer</small></button></div>' +
-        '<div class="m-pie"><button class="bot gris" data-a="ruleta">' + ic('ruleta') + 'Ruleta</button><button class="bot rosa" data-a="resolver">' + ic('idea') + 'Resolver</button><button class="bot gris" data-a="paneles">' + ic('panel') + 'Panel</button></div>';
+        '<div class="m-pie"><button class="bot gris" data-a="ruleta">' + ic('ruleta') + 'Ruleta</button><button class="bot rosa" data-a="resolver">' + ic('idea') + 'Resolver</button><button class="bot gris" data-a="paneles">' + ic('panel') + 'Panel</button></div><p class="m-turno" hidden></p>';
+    } else if (m === 'resolver' && !S.puede('juzga')) {
+      z.innerHTML = '<div class="m-modo"><h2>Di la solución en voz alta</h2><p class="m-nota">Los demás la comprueban en su móvil y dicen si está bien</p>' +
+        '<button class="bot claro todo" data-a="sigue">Seguir jugando sin resolver</button></div>';
     } else if (m === 'resolver') {
       z.innerHTML = '<div class="m-modo"><div class="m-sol" data-sol="1"><span>Mantén el dedo aquí para ver la solución</span></div>' +
         '<div class="m-par"><button class="bot verde" data-a="bien">¡Correcto!</button><button class="bot rojo" data-a="mal">No es correcto</button></div>' +
@@ -3426,7 +3658,7 @@ window.onerror = function (m, f, l) {
       var quedan = quedanDe(S.pref.al[0]);
       z.innerHTML = '<div class="m-modo"><h2>' + (S.r.fin === 'resuelto' ? '¡Panel resuelto!' : 'Panel destapado') + '</h2>' +
         '<button class="bot oro todo" data-a="alazar">' + ic('dado') + 'Otro al azar</button><button class="bot todo" data-a="paneles">' + ic('panel') + 'Elegir panel</button>' +
-        (quedan ? '<p style="text-align:center;margin-top:0;color:#b9d0ff;font-size:1.4rem">' + quedan + '</p>' : '') +
+        (quedan ? '<p class="m-nota">' + quedan + '</p>' : '') +
         '<button class="bot claro todo" data-a="deshacer">' + ic('atras') + 'Deshacer</button></div>';
     } else {
       z.innerHTML = '<div class="m-modo"><h2>¿Qué panel jugamos?</h2><button class="bot oro todo" data-a="alazar">' + ic('dado') + 'Uno al azar</button>' +
@@ -3436,16 +3668,23 @@ window.onerror = function (m, f, l) {
   }
 
   function pintaTeclas() {
-    var r = S.r, e = S.e, c = $('.m-cant');
+    var r = S.r, e = S.e, c = $('.m-cant'), libre = S.puede('juega'), z = $('.m-mandos');
     c.hidden = !S.pref.cantidades;
     $$('button', c).forEach(function (b) {
       var v = Number(b.getAttribute('data-v')), puesta = !girando && r.tirada && (v === r.tirada || (b.className.indexOf('cotra') >= 0 && N.CANTIDADES.indexOf(r.tirada) < 0));
       b.classList.toggle('puesta', !!puesta);
     });
-    $('.cotra').textContent = !girando && r.tirada && N.CANTIDADES.indexOf(r.tirada) < 0 ? r.tirada : 'Otra…';
+    if (girando) return;
+    /* En el turno de otra persona se ve todo apagado y quién está jugando */
+    z.className = 'm-mandos' + (libre ? '' : S.puede('deshace') ? ' m-mira m-banca' : ' m-mira');
+    $('.m-pie').hidden = !libre; $('.m-turno').hidden = libre;
+    $('.m-turno').textContent = libre ? '' : U.quienJuega();
+    $('.cotra').textContent = r.tirada && N.CANTIDADES.indexOf(r.tirada) < 0 ? r.tirada : 'Otra…';
+    /* Lo que ahora no toca sale apagado: consonantes sin haber tirado y vocales sin dinero */
+    var vocal = 'vocal' + (N.porQueNo(e, r, 'A') ? ' cara' : ''), otra = N.porQueNo(e, r, 'B') ? 'antes' : '';
     $$('.m-abc button[data-l]').forEach(function (b) {
       var l = b.getAttribute('data-l'), v = r.letras[l];
-      b.className = v > 1 ? 'hay' : v ? 'nohay' : N.ES_VOCAL[l] ? 'vocal' : '';
+      b.className = v > 1 ? 'hay' : v ? 'nohay' : N.ES_VOCAL[l] ? vocal : otra;
       b.innerHTML = l + (v > 1 ? '<i>' + (v - 1) + '</i>' : '');
     });
     /* Con las teclas bajitas no cabe el letrero de deshacer */
@@ -3471,7 +3710,7 @@ window.onerror = function (m, f, l) {
       b.className = 'bot'; b.textContent = boton[0];
       b.addEventListener('click', function () { quitaToast(); boton[1](); });
     }
-    relojToast = setTimeout(quitaToast, boton ? 5000 : 2600);
+    relojToast = setTimeout(quitaToast, boton ? 6000 : Math.max(2600, t.length * 75));
   }
 
   /* ---------- Hojas ---------- */
@@ -3491,7 +3730,7 @@ window.onerror = function (m, f, l) {
   function cierra() { hoja = ''; callaVoz(); $('.sitio').innerHTML = ''; var f = document.activeElement; if (f && f.blur) f.blur(); mide.w = 0; mide(); }
   /* Vuelve a pintar la hoja abierta sin perder por dónde iba, salvo si se está escribiendo */
   function refresca() {
-    if (['ajustes', 'conectar', 'paneles', 'menu'].indexOf(hoja) < 0) return;
+    if (['ajustes', 'conectar', 'paneles', 'menu', 'quien'].indexOf(hoja) < 0) return;
     var f = document.activeElement;
     if (f && /INPUT|TEXTAREA/.test(f.tagName) && f.type !== 'range') return;
     var y = $('.h-dentro').scrollTop;
@@ -3513,6 +3752,7 @@ window.onerror = function (m, f, l) {
     menu: function () {
       return { t: 'Menú', h: fila('pregunta', 'Consultar las reglas', 'Escribe tu duda o pregúntala hablando', 'reglas') + fila('mas', 'Crear paneles nuestros', 'De uno en uno o pegando una lista', 'mios') +
         fila('gente', 'Jugadores y marcador', S.e.partida.jugadores.length ? 'Jugando: ' + esc(S.e.partida.jugadores.map(function (j) { return j.n; }).join(', ')) : 'Opcional, si queréis que la app lleve las cuentas', 'jugadores') +
+        (S.e.partida.jugadores.length ? fila('movil', 'De quién es este móvil', S.mio() ? 'De ' + esc(nombre(S.mio())) + ': solo funciona en su turno' : 'De todos: juega por quien no tenga el suyo', 'quien') : '') +
         fila('tele', 'Conectar la tele u otro mando', S.hay('tele') ? 'Tele conectada' : 'Sin tele conectada', 'conectar') + fila('ajustes', 'Ajustes', 'Sonido, música y qué se ve en cada pantalla', 'ajustes') +
         fila('reinicia', 'Empezar una partida nueva', 'Ronda 1 y marcador a cero', 'partida') + fila('movil', 'Cambiar este aparato', 'Usarlo como tele en vez de como mando', 'papel') };
     },
@@ -3576,17 +3816,30 @@ window.onerror = function (m, f, l) {
     },
 
     jugadores: function () {
-      var J = S.e.partida.jugadores, n = Math.max(2, J.length + (J.length < 6 ? 1 : 0)), h = '<p>Si escribís los nombres, la app suma el dinero, lleva el turno y aplica Quiebra, ×2 y ½ sola. Con los billetes de la caja no hace falta: dejadlo vacío.</p>';
+      var J = S.e.partida.jugadores, n = Math.max(2, J.length + (J.length < 6 ? 1 : 0)), h = '<p>' + (J.length ? 'Para que entre alguien más, aunque sea a mitad de panel, escribe su nombre en el primer hueco libre: jugará detrás de ' + esc(J[J.length - 1].n) + ' y nadie pierde nada.' : 'Si escribís los nombres, la app suma el dinero, lleva el turno y aplica Quiebra, ×2 y ½ sola. Con los billetes de la caja no hace falta: dejadlo vacío.') + '</p>';
       for (var i = 0; i < Math.max(4, n); i++) h += '<div class="preg" style="margin-bottom:.8rem"><input class="campo ju-n" maxlength="14" autocomplete="off" placeholder="Jugador ' + (i + 1) + '" value="' + esc(J[i] ? J[i].n : '') + '"></div>';
       return { t: 'Jugadores', h: h, pie: '<div class="' + (J.length ? 'm-par' : '') + '">' + (J.length ? '<button class="bot claro" data-a="sinjug">Quitar marcador</button>' : '') + '<button class="bot oro todo" data-a="guardajug">Guardar</button></div>' };
+    },
+
+    /* Un móvil por persona: en el turno de cada cual solo funciona el suyo */
+    quien: function () {
+      var J = S.e.partida.jugadores, yo = S.mio(), o = S.otros();
+      return {
+        t: '¿Quién eres?',
+        h: '<p>En el turno de cada persona solo funcionará su móvil, así nadie juega por otro.</p>' +
+          J.map(function (j) { return fila('', esc(j.n), j.id === yo ? 'Este móvil es suyo' : o.indexOf(j.id) >= 0 ? 'Ya tiene un móvil' : '', 'soy', ' data-v="' + j.id + '"'); }).join('') +
+          (J.length < N.COLORES.length ? '<h3>¿No estás en la lista?</h3><div class="preg"><input id="qu-n" class="campo" maxlength="14" autocomplete="off" enterkeyhint="done" placeholder="Escribe tu nombre y entra"><button data-a="entrar" aria-label="Entrar en la partida">' + ic('bien') + '</button></div>' : '') +
+          '<button class="bot claro todo" style="margin-top:1.8rem" data-a="soy" data-v="">Este aparato es de todos</button>',
+        al: function (z) { var q = $('#qu-n', z); if (q) q.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.keyCode === 13) A.entrar(); }); }
+      };
     },
 
     jugador: function (d) {
       var j = S.e.partida.jugadores[d.i], r = S.r;
       if (!j) return { t: 'Jugador', h: '' };
       return { t: esc(j.n), h: '<p>' + (S.e.panel && !r.fin ? 'En esta ronda: <b>' + E(r.dinero[d.i]) + '</b>. Guardado de antes: <b>' : 'En total: <b>') + E(N.totales(S.e, r)[d.i]) + '</b></p>' +
-        '<button class="bot todo" data-a="turno">Ahora le toca a ' + esc(j.n) + '</button><h3>Corregir el dinero a mano</h3>' +
-        '<div class="trio" style="grid-template-columns:repeat(4,1fr)">' + [50, -50, 100, -100].map(function (v) { return '<button data-a="dinero" data-v="' + v + '">' + (v > 0 ? '+' : '−') + Math.abs(v) + ' €</button>'; }).join('') + '</div>' };
+        (S.puede('arregla') ? '<button class="bot todo" data-a="turno">Ahora le toca a ' + esc(j.n) + '</button>' : '') +
+        (S.puede('dinero') ? '<h3>Corregir el dinero a mano</h3><div class="trio" style="grid-template-columns:repeat(4,1fr)">' + [50, -50, 100, -100].map(function (v) { return '<button data-a="dinero" data-v="' + v + '">' + (v > 0 ? '+' : '−') + Math.abs(v) + ' €</button>'; }).join('') + '</div>' : '') };
     },
 
     otra: function () {
@@ -3600,7 +3853,8 @@ window.onerror = function (m, f, l) {
       return {
         t: 'Ajustes', llena: 1,
         h: '<h3>Sonido</h3>' + inter('efectos', 'Efectos', 'Dings, quiebra, aplausos…', a.efectos) + (a.efectos ? vol('volEfectos', a.volEfectos) : '') +
-          inter('musica', 'Música', 'La sintonía de fondo', a.musica) + (a.musica ? vol('volMusica', a.volMusica) : '') +
+          inter('musica', 'Música', 'La sintonía de fondo', a.musica) + (a.musica ? vol('volMusica', a.volMusica) + '<p style="margin:.4rem 0 .7rem">¿Qué música?</p>' + trio('sintonia', SINTONIA, a.sintonia) + '<div style="height:.7rem"></div>' +
+            trio('sintonia', [['varia', 'Una distinta en cada panel']], a.sintonia, 'uno') : '') +
           '<p style="margin:1rem 0 .7rem">¿Dónde suena?</p>' + trio('donde', [['tele', 'En la tele'], ['aqui', 'Aquí'], ['dos', 'En los dos']], donde) +
           '<h3>En la tele</h3>' + '<div class="trio dos" style="margin-bottom:.8rem"><button data-a="todo">Ponerlo todo</button><button data-a="solopanel">Solo el panel</button></div>' +
           inter('pista', 'Pista', '', a.pista) + inter('letras', 'Letras tachadas', '', a.letras) + inter('cuenta', 'Resultado y cálculo', 'Cuántas hay y cuánto se cobra', a.cuenta) + inter('numero', 'Número de panel y ronda', '', a.numero) +
@@ -3608,7 +3862,7 @@ window.onerror = function (m, f, l) {
           '<h3>En este aparato</h3><p style="margin-bottom:.7rem">Ver también aquí el panel</p>' + trio('verpanel', [['auto', 'Si no hay tele'], ['1', 'Siempre'], ['0', 'Nunca']], String(p.panel)) +
           '<div style="height:.8rem"></div>' + inter('cantidades', 'Botones de la ruleta', 'Sin ellos quedan solo las letras', p.cantidades, 'pref') + inter('marcador', 'Jugadores', 'Solo si los habéis puesto', p.marcador, 'pref') + (navigator.vibrate ? inter('vibra', 'Vibrar al pulsar', '', p.vibra, 'pref') : '') +
           '<h3>Paneles</h3>' + fila('reinicia', 'Olvidar los ya jugados', quedanDe('caja') + ' de la caja', 'olvida') +
-          '<p style="margin:2rem 0 0;font-size:1.2rem">Versión 41664e17</p>',
+          '<p style="margin:2rem 0 0;font-size:1.2rem">Versión a9d6a493</p>',
         al: function (z) {
           $$('.vol', z).forEach(function (v) {
             var k = v.getAttribute('data-vol');
@@ -3627,7 +3881,7 @@ window.onerror = function (m, f, l) {
         h = '<p>' + (!S.unida ? '<b class="error">Sin conexión. Reintentando…</b>' : (t ? '<b>Tele conectada.</b>' : '<b>No hay ninguna tele conectada.</b>') + (m ? ' Hay ' + (m === 1 ? 'otro mando' : m + ' mandos más') + '.' : '')) + '</p>' +
           '<h3>La tele</h3><p>Abre el navegador de internet de la tele y escribe:<br><b style="font-size:2.2rem;color:#c4086a">' + esc(dir) + '</b></p>' +
           (red ? '<p>En la tele saldrá un código QR. Enfócalo con la cámara de este aparato, o escribe aquí el código de la sala que pone al lado:</p><div class="preg"><input id="co-s" class="campo" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="6 letras o números"><button data-a="sala" aria-label="Entrar">' + ic('bien') + '</button></div><p style="margin-top:.8rem">Ahora estás en la sala <b>' + S.codigo + '</b>. Solo hay que hacerlo una vez: los dos se acuerdan.</p>' : '') +
-          '<h3>Otro móvil o tablet</h3><div class="qrs">' + R.qr.svg(S.direccion('mando')) + '<div>Enfoca este código con su cámara y se abrirá otro mando igual que este.' + (red ? '' : ' Tiene que estar en la misma wifi.') + '</div></div>';
+          '<h3>Otro móvil o tablet</h3><div class="qrs">' + R.qr.svg(S.direccion('mando')) + '<div>Enfoca este código con su cámara y se abrirá otro mando. Cada persona elige su nombre y, en su turno, solo funciona su móvil.' + (red ? '' : ' Tiene que estar en la misma wifi.') + '</div></div>';
       }
       return { t: 'Conectar', h: h };
     },
@@ -3788,10 +4042,33 @@ window.onerror = function (m, f, l) {
 
   /* ---------- Jugar un panel ---------- */
   function juega(d) {
-    if (!d) return;
+    if (!d || !deja('arregla')) return;
     S.ponPref({ al: [d.o] });
     S.haz('panel', d);
     if (hoja) cierra();
+  }
+
+  /* ---------- A quién le toca ---------- */
+  /* ¿Puede este aparato hacer eso ahora? Si no, dice por qué */
+  function deja(que) {
+    if (girando) return false;
+    if (S.puede(que)) return true;
+    vibra([20, 40, 20]);
+    toast(que === 'dinero' && S.otros().indexOf('') >= 0 ? 'El dinero se corrige en el aparato que es de todos' :
+      que === 'deshace' && S.puede('juega') ? 'Lo que sale en la ruleta no se puede deshacer' : U.quienJuega());
+    return false;
+  }
+  function tira(d) {
+    if (!deja('juega') || S.haz('tirada', d)) return;
+    yaSalio();
+  }
+  function yaSalio() { if (S.r.tirada) toast('Han salido ' + E(S.r.tirada) + ': ahora di una consonante'); }
+  function nombre(id) { var j = S.e.partida.jugadores.filter(function (x) { return x.id === id; })[0]; return j ? j.n : ''; }
+  /* Una persona nueva entra desde su móvil, al final de la lista */
+  function entro(n, veces) {
+    S.haz('jugadores', { nombres: S.e.partida.jugadores.map(function (j) { return j.n; }).concat(n) });
+    S.ponPref({ soy: S.e.partida.jugadores.slice(-1)[0].id });
+    entrando = { n: n, veces: veces, hasta: Date.now() + 6000 };
   }
 
   /* ---------- Lo que hace cada botón ---------- */
@@ -3802,28 +4079,40 @@ window.onerror = function (m, f, l) {
     efectos: function () { aj({ efectos: S.e.ajustes.efectos ? 0 : 1 }); toast(S.e.ajustes.efectos ? 'Efectos puestos' : 'Efectos quitados'); },
 
     letra: function (b) {
-      var l = b.getAttribute('data-l'), v = S.r.letras[l];
-      if (girando) return;
-      if (v) { vibra([20, 40, 20]); toast('La ' + l + ' ya se había dicho', ['Pasa el turno', function () { S.haz('repetida', { l: l }); }]); return; }
+      var l = b.getAttribute('data-l'), no;
+      if (!deja('juega')) return;
+      if (S.r.letras[l]) { vibra([20, 40, 20]); toast('La ' + l + ' ya se había dicho', ['Pasa el turno', function () { if (deja('juega')) S.haz('repetida', { l: l }); }]); return; }
+      no = N.porQueNo(S.e, S.r, l);
+      if (no) {
+        vibra([20, 40, 20]);
+        toast(no, N.ES_VOCAL[l] || S.pref.cantidades ? null : ['Marcar lo que ha salido', function () { S.ponPref({ cantidades: 1 }); }]);
+        return;
+      }
       vibra(12);
       S.haz('letra', { l: l });
     },
     cant: function (b) {
-      if (girando) return;
+      if (!deja('juega')) return;
       vibra(12);
-      var v = Number(b.getAttribute('data-v'));
-      S.haz('tirada', v ? { v: v } : { e: b.getAttribute('data-e') });
+      var v = Number(b.getAttribute('data-v')), e = b.getAttribute('data-e'), u = S.e.jugadas[S.e.jugadas.length - 1];
+      /* Contar dos veces la misma casilla le quita el turno (o el dinero) a la persona siguiente: se pregunta antes,
+         salvo si la otra vez la marcó otra persona desde su móvil */
+      if (!v && u && u.k === 'tirada' && u.e === e && (!S.mio() || S.e.aviso.por === S.yo)) {
+        toast('Ya está apuntado: ' + CASILLA[e], ['Ha salido otra vez', function () { tira({ e: e }); }]);
+        return;
+      }
+      tira(v ? { v: v } : { e: e });
     },
-    otra: function () { abre('otra'); },
-    ponotra: function () { var v = Math.round(Number($('#ot-v').value)); if (v > 0 && v <= 100000) { cierra(); S.haz('tirada', { v: v }); } else toast('Escribe una cantidad'); },
-    deshacer: function () { vibra(12); S.haz('deshacer'); },
-    usa: function () { S.haz('usa'); },
-    resolver: function () { vibra(12); S.haz('resolver'); },
-    bien: function () { vibra([30, 50, 80]); S.haz('resuelto'); }, mal: function () { S.haz('fallo'); }, sigue: function () { S.haz('sigue'); },
-    destapa: function () { S.haz('destapado'); },
+    otra: function () { if (deja('juega')) abre('otra'); },
+    ponotra: function () { var v = Math.round(Number($('#ot-v').value)); if (v > 0 && v <= 100000) { cierra(); tira({ v: v }); } else toast('Escribe una cantidad'); },
+    deshacer: function () { if (deja('deshace')) { vibra(12); S.haz('deshacer'); } },
+    usa: function () { if (deja('usa')) S.haz('usa'); },
+    resolver: function () { if (deja('juega')) { vibra(12); S.haz('resolver'); } },
+    bien: function () { if (deja('juzga')) { vibra([30, 50, 80]); S.haz('resuelto'); } }, mal: function () { if (deja('juzga')) S.haz('fallo'); }, sigue: function () { S.haz('sigue'); },
+    destapa: function () { if (deja('juzga')) S.haz('destapado'); },
 
-    ruleta: function () { if (!rueda && !girando) abreRueda(); },
-    girar: function () { if (rueda && !girando) S.haz('tirada', R.tele.tirada()); },
+    ruleta: function () { if (rueda || !deja('juega')) return; if (S.r.tirada && S.e.partida.jugadores.length) yaSalio(); else abreRueda(); },
+    girar: function () { if (rueda) tira(R.tele.tirada()); },
     cierrarueda: cierraRueda,
 
     paneles: function () { abre('paneles', {}); }, mios: function () { abre('paneles', { o: 'mio' }); },
@@ -3862,14 +4151,26 @@ window.onerror = function (m, f, l) {
     copiamios: function () { copiaTexto(B.comoLista(S.b), 'Lista copiada'); },
 
     guardajug: function () {
-      var l = $$('.ju-n').map(function (x) { return x.value.trim(); }).filter(Boolean);
+      var l = $$('.ju-n').map(function (x) { return x.value.trim(); }).filter(Boolean), dos = l.filter(function (n, i) { return l.some(function (m, k) { return k < i && N.limpia(m) === N.limpia(n); }); })[0];
+      if (dos) { toast('Hay dos «' + dos + '»: cambia uno para distinguirlos'); return; }
+      if (l.length < S.e.partida.jugadores.length && !deja('arregla')) return;
       S.haz('jugadores', { nombres: l }); cierra();
     },
-    sinjug: function () { S.haz('jugadores', { nombres: [] }); cierra(); },
+    sinjug: function () { if (deja('arregla')) { S.haz('jugadores', { nombres: [] }); cierra(); } },
+    quien: function () { abre('quien'); },
+    soy: function (b) { var v = b.getAttribute('data-v'); S.ponPref({ soy: v }); cierra(); toast(v ? 'Este móvil es de ' + nombre(v) : 'Este aparato es de todos'); },
+    entrar: function () {
+      var n = $('#qu-n').value.trim(), k = N.limpia(n), ya = S.e.partida.jugadores.filter(function (j) { return N.limpia(j.n) === k; })[0];
+      if (!k) { toast('Escribe tu nombre'); return; }
+      if (ya) S.ponPref({ soy: ya.id }); else entro(n, 0);
+      cierra();
+      toast(ya ? 'Este móvil es de ' + ya.n : '¡Ya estás en la partida, ' + n + '!');
+    },
     jugador: function (b) { abre('jugador', { i: Number(b.getAttribute('data-i')) }); },
-    turno: function () { S.haz('turno', { j: dato.i }); cierra(); },
-    dinero: function (b) { S.haz('dinero', { j: dato.i, d: Number(b.getAttribute('data-v')) }); abre('jugador', dato); },
+    turno: function () { if (deja('arregla')) { S.haz('turno', { j: dato.i }); cierra(); } },
+    dinero: function (b) { if (!deja('dinero')) return; S.haz('dinero', { j: dato.i, d: Number(b.getAttribute('data-v')) }); abre('jugador', dato); },
     partida: function (b) {
+      if (!deja('arregla')) return;
       if (!b.getAttribute('data-ya')) { b.setAttribute('data-ya', '1'); $('div', b).innerHTML = '<b>Toca otra vez para empezar de cero</b><small>Se borra el marcador; vuestros paneles no</small>'; return; }
       S.haz('partida'); cierra();
     },
@@ -3877,6 +4178,7 @@ window.onerror = function (m, f, l) {
     aj: function (b) { var c = {}, k = b.getAttribute('data-k'); c[k] = S.e.ajustes[k] ? 0 : 1; aj(c); },
     pref: function (b) { var c = {}, k = b.getAttribute('data-k'); c[k] = S.pref[k] ? 0 : 1; S.ponPref(c); },
     donde: function (b) { var v = b.getAttribute('data-v'); S.ponPref({ suena: v === 'tele' ? 'auto' : 'si' }); primero(); aj({ suena: v === 'aqui' ? 'mando' : 'tele' }); },
+    sintonia: function (b) { aj({ sintonia: b.getAttribute('data-v') }); },
     verpanel: function (b) { S.ponPref({ panel: b.getAttribute('data-v') }); },
     todo: function () { aj({ pista: 1, letras: 1, cuenta: 1, numero: 1, marcador: 1, dinero: 1, luces: 1 }); },
     solopanel: function () { aj({ pista: 0, letras: 0, cuenta: 0, numero: 0, marcador: 0, luces: 0 }); },
