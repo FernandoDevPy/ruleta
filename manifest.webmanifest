@@ -1,0 +1,17 @@
+{
+  "name": "La Ruleta de la Suerte",
+  "short_name": "Ruleta",
+  "description": "Panel para la tele y mando para el móvil del juego de mesa",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "background_color": "#060f4a",
+  "theme_color": "#060f4a",
+  "icons": [
+    { "src": "icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icono-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
